@@ -38,8 +38,8 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Run Unit Tests & Build Release APK + AAB
-        run: ./gradlew testDebugUnitTest assembleRelease bundleRelease --no-daemon
+      - name: Run Unit Tests & Build Release APK
+        run: ./gradlew testDebugUnitTest assembleRelease --no-daemon
 
       - name: Verify zero INTERNET permission in merged release manifest
         run: |
@@ -111,15 +111,11 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p release_artifacts
-          VERSION_NAME=$(grep 'versionName' app/build.gradle | head -1 | sed 's/.*versionName "\(.*\)"/\1/')
           if find app/build/outputs/apk/release -name "MsgFlow-*-signed.apk" | grep -q .; then
             find app/build/outputs/apk/release -name "MsgFlow-*-signed.apk" | while read -r apk; do
               NEW_NAME=$(basename "$apk" | sed 's/-signed//')
               cp "$apk" "release_artifacts/$NEW_NAME"
             done
-          fi
-          if [ -f app/build/outputs/bundle/release/app-release.aab ]; then
-            cp app/build/outputs/bundle/release/app-release.aab "release_artifacts/MsgFlow-${VERSION_NAME}-release.aab"
           fi
           ls -lh release_artifacts/
 
