@@ -21,6 +21,7 @@ public class CampaignEntity {
     public static final String SOURCE_ALL_CONTACTS = "ALL_CONTACTS";
     public static final String SOURCE_CONTACT_LIST = "CONTACT_LIST";
     public static final String SOURCE_SELECTED_CONTACTS = "SELECTED_CONTACTS";
+    public static final String SOURCE_PASTE_NUMBERS = "PASTE_NUMBERS";
     public static final String SOURCE_EXCEL_IMPORT = "EXCEL_IMPORT";
 
     public static final String STATUS_DRAFT = "DRAFT";

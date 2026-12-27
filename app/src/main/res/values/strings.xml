@@ -74,11 +74,52 @@
     <string name="recent_failed_messages">Recent Failed Messages</string>
     <string name="no_recent_activity">No recent activity yet. Import contacts or create a campaign to begin.</string>
     <string name="no_recent_failed">No failed messages recorded.</string>
+    <string name="greeting_morning">Good morning</string>
+    <string name="greeting_afternoon">Good afternoon</string>
+    <string name="greeting_evening">Good evening</string>
+    <string name="hero_title">Reach everyone in a few taps</string>
+    <string name="hero_subtitle">Pick your contacts, write one message and let MsgFlow send it safely, one by one.</string>
+    <string name="active_campaign_running">Sending now</string>
+    <string name="active_campaign_paused">Campaign paused</string>
+    <string name="active_campaign_tap_to_open">Tap to view live progress or resume</string>
+    <string name="delivery_summary">Delivery summary</string>
+    <string name="delivery_rate_format">%1$d%% success rate</string>
+    <string name="delivery_rate_empty">No messages sent yet</string>
+    <string name="stat_label_sent">Sent</string>
+    <string name="stat_label_pending">Pending</string>
+    <string name="stat_label_failed">Failed</string>
+    <string name="your_library">Your library</string>
+    <string name="label_contacts">Contacts</string>
+    <string name="label_lists">Lists</string>
+    <string name="label_campaigns">Campaigns</string>
+    <string name="view_all">View all</string>
+    <string name="recipients_format">%1$d recipients</string>
+    <string name="empty_campaigns_short">No campaigns yet. Tap "New Campaign" to send your first one.</string>
+    <string name="no_contact_lists_hint">No contact lists yet. Create one to organize your contacts.</string>
+    <string name="add_manually">Enter manually</string>
+    <string name="pick_from_phone_contacts">Pick from phone contacts</string>
+    <string name="add_another">Add another</string>
+    <string name="contact_picker_unavailable">No contacts app found on this device.</string>
+    <string name="picked_contact_invalid">That contact has no valid phone number.</string>
+    <string name="picked_contact_duplicate">Already saved as "%1$s".</string>
+    <string name="picked_contact_added">Added "%1$s".</string>
+    <string name="drawer_section_app">App</string>
+    <string name="drawer_section_support">Help &amp; Legal</string>
+    <string name="help_guide">Help &amp; Guide</string>
+    <string name="delete_source_lists_after_merge">Delete source lists after merging (contacts preserved)</string>
+    <string name="merged_list_name">New merged list name</string>
+    <string name="merged_list_details">Merged List Details</string>
+    <string name="list_name_required">List name is required.</string>
+    <string name="empty_contacts_title">No contacts yet</string>
+    <string name="empty_lists_title">No contact lists yet</string>
+    <string name="empty_campaigns_title">No campaigns yet</string>
+    <string name="empty_history_title">No SMS records yet</string>
+
 
     <!-- Contacts & Lists -->
     <string name="tab_all_contacts">All Contacts</string>
     <string name="tab_contact_lists">Contact Lists</string>
-    <string name="search_contacts_hint">Search name, mobile, ID, department…</string>
+    <string name="search_contacts_hint">Search name, number, group, or notes…</string>
     <string name="search_lists_hint">Search lists…</string>
     <string name="add_contact">Add Contact</string>
     <string name="edit_contact">Edit Contact</string>
@@ -88,10 +129,10 @@
     <string name="field_name">Full Name</string>
     <string name="field_phone">Mobile Number</string>
     <string name="field_email">Email (optional)</string>
-    <string name="field_employee_id">Employee ID (optional)</string>
-    <string name="field_designation">Designation (optional)</string>
-    <string name="field_department">Department (optional)</string>
-    <string name="field_organization">Organization (optional)</string>
+    <string name="field_employee_id">ID / Reference (optional)</string>
+    <string name="field_designation">Role / Title (optional)</string>
+    <string name="field_department">Group / Category (optional)</string>
+    <string name="field_organization">Organization / Place (optional)</string>
     <string name="field_notes">Notes (optional)</string>
     <string name="create_list">Create Contact List</string>
     <string name="edit_list">Edit Contact List</string>
@@ -128,6 +169,26 @@
     <string name="campaign_report">Campaign Report</string>
     <string name="mode_same_message">Same Message</string>
     <string name="mode_individual_message">Individual Message</string>
+    <string name="composer_char_limit_standard">%1$d / 160 characters</string>
+    <string name="composer_char_multi_standard">%1$d characters</string>
+    <string name="composer_char_limit_unicode">%1$d / 70 characters · Bangla / Emoji</string>
+    <string name="composer_char_multi_unicode">%1$d characters · Bangla / Emoji</string>
+    <string name="composer_char_initial">0 / 160 characters</string>
+    <string name="composer_sms_initial">0 SMS</string>
+    <string name="composer_sms_count_format">%1$d SMS</string>
+    <string name="personalize_title">Personalize message (optional)</string>
+    <string name="personalize_hint">Tap to auto-fill each person\'s info (e.g. Hello {name})</string>
+    <string name="chip_var_name">+ Name</string>
+    <string name="chip_var_phone">+ Number</string>
+    <string name="chip_var_note">+ Note</string>
+    <string name="chip_var_more">+ More…</string>
+    <string name="more_variables_title">Add details to message</string>
+    <string name="var_label_email">Email</string>
+    <string name="var_label_organization">Organization / Place</string>
+    <string name="var_label_group">Group / Category</string>
+    <string name="var_label_role">Role / Title</string>
+    <string name="var_label_id">ID / Reference</string>
+    <string name="var_label_custom_column">Column: %1$s</string>
     <string name="source_all_contacts">All Contacts</string>
     <string name="source_contact_list">Contact List</string>
     <string name="source_selected_contacts">Selected Contacts</string>
@@ -313,4 +374,89 @@
     <string name="sent">Sent</string>
     <string name="failed">Failed</string>
     <string name="paused">Paused</string>
+
+    <!-- Contact Edit Progressive Disclosure -->
+    <string name="contact_more_details_show">More details (optional)</string>
+    <string name="contact_more_details_hide">Hide extra details</string>
+    <string name="contact_phone_helper">Leading zero is preserved (e.g. 017XXXXXXXX)</string>
+
+    <!-- Simplified Import & Sample CSV -->
+    <string name="import_mode_title">Choose what to import</string>
+    <string name="import_mode_contacts_desc">Bring names, mobile numbers, and notes from Excel or CSV</string>
+    <string name="import_mode_campaign_desc">Send a different personalized message to each person from a sheet</string>
+    <string name="import_formats_title">Supported formats &amp; safety</string>
+    <string name="import_formats_body">• Excel (.xls, .xlsx), ODS &amp; CSV (up to 5,000 rows)\n• Full Bangla &amp; UTF-8 text support\n• Automatically fixes leading zeros (013–019) &amp; finds duplicates\n• Preview &amp; confirm before anything is saved or sent</string>
+    <string name="download_sample_csv">Download Sample File</string>
+    <string name="sample_saved_success">Sample file saved. Open it in Excel or Sheets to edit.</string>
+    <string name="sample_save_failed">Could not save sample file: %1$s</string>
+
+    <!-- Simplified Campaign Composer, Templates, Paste Numbers, Live Preview -->
+    <string name="campaign_name_optional_hint">Campaign Name (optional)</string>
+    <string name="section_send_to">Send To</string>
+    <string name="section_message">Message</string>
+    <string name="section_sim_card">SIM Card</string>
+    <string name="source_paste_numbers">Paste Numbers</string>
+    <string name="source_pick_contacts">Pick Contacts</string>
+    <string name="paste_numbers_hint">Paste numbers (one per line or comma separated)</string>
+    <string name="paste_numbers_helper">Tip: You can also write Name, Number (e.g. Rahim, 01712345678)</string>
+    <string name="paste_numbers_count">%1$d valid number(s) ready</string>
+    <string name="paste_numbers_empty">Paste at least one mobile number above</string>
+    <string name="btn_templates">Templates</string>
+    <string name="btn_save_template">Save</string>
+    <string name="templates_dialog_title">Saved Templates</string>
+    <string name="templates_empty">No saved templates yet. Write a message and tap Save.</string>
+    <string name="save_template_title">Save as Template</string>
+    <string name="save_template_name_hint">Template title (e.g. Eid Greeting)</string>
+    <string name="template_saved">Template saved</string>
+    <string name="template_deleted">Template deleted</string>
+    <string name="template_empty_error">Write a message first to save as template</string>
+    <string name="live_preview_title">Example preview (%1$s)</string>
+    <string name="live_preview_sample_name">Rahim</string>
+    <string name="sim_locked_hint">Locked to one SIM · pauses automatically if unavailable</string>
+    <string name="sim_tap_to_grant">Tap to allow Phone permission &amp; choose SIM</string>
+    <string name="sim_none_detected">No active SIM detected (draft can still be saved)</string>
+    <string name="excel_mode_label">Excel message mode</string>
+    <string name="individual_mode_note">Each recipient will receive their own message from the spreadsheet (you can edit any row in Preview).</string>
+    <string name="choose_list">Choose List</string>
+    <string name="pick_contacts">Pick Contacts</string>
+    <string name="import_file">Import File</string>
+
+    <!-- Preview Screen Cards & Schedule -->
+    <string name="preview_stat_recipients">Recipients</string>
+    <string name="preview_stat_total_sms">Total SMS</string>
+    <string name="preview_stat_sim">SIM</string>
+    <string name="preview_skipped_summary">%1$d skipped (%2$d duplicate, %3$d invalid)</string>
+    <string name="preview_cost_interval_format">Est. cost: ৳%1$.2f · Delay: %2$.1fs</string>
+    <string name="preview_interval_only_format">Delay: %1$.1fs (%2$s)</string>
+    <string name="delay_randomized">randomized</string>
+    <string name="delay_fixed">fixed</string>
+    <string name="preview_tap_to_edit">Tap any person below to view or edit their SMS before sending.</string>
+    <string name="save_draft">Save Draft</string>
+
+    <!-- Reuse Campaign & Scheduled Reminder -->
+    <string name="reuse_campaign">Send Again</string>
+    <string name="reuse_copy_suffix">%1$s (Copy)</string>
+    <string name="schedule_campaign">Schedule</string>
+    <string name="schedule_for_later">Schedule reminder (optional)</string>
+    <string name="schedule_subtitle_none">Send now, or pick a date &amp; time reminder</string>
+    <string name="schedule_subtitle_set">Scheduled for %1$s</string>
+    <string name="schedule_clear">Clear schedule</string>
+    <string name="schedule_saved_toast">Reminder set for %1$s</string>
+    <string name="schedule_cleared_toast">Schedule removed</string>
+    <string name="schedule_past_time_error">Please pick a future date and time.</string>
+    <string name="schedule_save_and_set">Save &amp; Schedule</string>
+    <string name="schedule_notification_title">Scheduled SMS Ready: %1$s</string>
+    <string name="schedule_notification_body">%1$d message(s) ready on %2$s. Tap Start Now to send.</string>
+    <string name="schedule_banner_format">Scheduled for %1$s · Tap to change</string>
+    <string name="start_now_action">Start Now</string>
+
+    <!-- Auto-Pause Batch Limit -->
+    <string name="batch_limit_title">Auto-Pause Batch Limit</string>
+    <string name="batch_limit_summary_off">Unlimited (sends until complete)</string>
+    <string name="batch_limit_summary_on">Pause automatically after every %1$d SMS</string>
+    <string name="batch_limit_option_off">Off (Unlimited)</string>
+    <string name="batch_limit_option_format">%1$d SMS per session</string>
+    <string name="batch_limit_custom">Custom number…</string>
+    <string name="batch_limit_custom_hint">Number of SMS before auto-pause</string>
+    <string name="batch_limit_invalid">Please enter a number between 1 and 5000</string>
 </resources>

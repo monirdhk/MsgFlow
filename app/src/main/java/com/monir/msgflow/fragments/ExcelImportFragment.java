@@ -21,6 +21,9 @@ import androidx.fragment.app.Fragment;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+
 import com.monir.msgflow.R;
 import com.monir.msgflow.activities.ImportPreviewActivity;
 import com.monir.msgflow.activities.MainActivity;
@@ -36,9 +39,15 @@ import com.monir.msgflow.util.ToastUtil;
 
 public class ExcelImportFragment extends Fragment {
     public static final String ARG_PENDING_URI = "arg_pending_uri";
+    private static final String SAMPLE_CSV_CONTENT =
+            "\uFEFFName,Mobile,Note,Message\n"
+                    + "Rahim Ahmed,01711000001,Family,\"Hello Rahim, you are invited tomorrow at 5 PM.\"\n"
+                    + "Karim Mia,01811000002,Customer,\"Hi Karim, your order is ready for pickup.\"\n"
+                    + "আফসানা আক্তার,01911000003,সদস্য,\"আসসালামু আলাইকুম আফসানা, আগামীকাল বিকেল ৪টায় সভা।\"\n";
 
     private String pendingMode = SpreadsheetImportAnalyzer.MODE_CONTACTS;
     private ActivityResultLauncher<Intent> filePickerLauncher;
+    private ActivityResultLauncher<String> sampleSaveLauncher;
 
     public static ExcelImportFragment newInstance(@Nullable Uri externalUri) {
         ExcelImportFragment f = new ExcelImportFragment();
@@ -61,6 +70,11 @@ public class ExcelImportFragment extends Fragment {
                         if (uri != null) loadSpreadsheetUri(uri, pendingMode);
                     }
                 });
+        sampleSaveLauncher = registerForActivityResult(
+                new ActivityResultContracts.CreateDocument("text/csv"),
+                uri -> {
+                    if (uri != null) writeSampleCsv(uri);
+                });
     }
 
     @Nullable
@@ -82,10 +96,8 @@ public class ExcelImportFragment extends Fragment {
             pendingMode = SpreadsheetImportAnalyzer.MODE_CAMPAIGN;
             openFilePicker();
         });
-        view.findViewById(R.id.btn_open_guide).setOnClickListener(v -> {
-            pendingMode = SpreadsheetImportAnalyzer.MODE_CAMPAIGN;
-            openFilePicker();
-        });
+        view.findViewById(R.id.btn_download_sample).setOnClickListener(v ->
+                sampleSaveLauncher.launch("MsgFlow_Sample.csv"));
         view.findViewById(R.id.btn_help).setOnClickListener(v ->
                 MarkdownActivity.open(requireContext(), getString(R.string.help), R.raw.help));
 
@@ -94,6 +106,25 @@ public class ExcelImportFragment extends Fragment {
             getArguments().remove(ARG_PENDING_URI);
             if (extUri != null) promptModeForExternalFile(extUri);
         }
+    }
+
+    private void writeSampleCsv(Uri destinationUri) {
+        android.content.Context appCtx = requireContext().getApplicationContext();
+        AppExecutors.getInstance().diskIO().execute(() -> {
+            try (OutputStream os = appCtx.getContentResolver().openOutputStream(destinationUri)) {
+                if (os == null) throw new IllegalStateException("Cannot open file");
+                os.write(SAMPLE_CSV_CONTENT.getBytes(StandardCharsets.UTF_8));
+                os.flush();
+                AppExecutors.getInstance().mainThread().execute(() -> {
+                    if (isAdded()) ToastUtil.show(requireContext(), R.string.sample_saved_success);
+                });
+            } catch (Exception e) {
+                AppExecutors.getInstance().mainThread().execute(() -> {
+                    if (isAdded()) ToastUtil.show(requireContext(),
+                            getString(R.string.sample_save_failed, e.getMessage() != null ? e.getMessage() : "Error"));
+                });
+            }
+        });
     }
 
     private void promptModeForExternalFile(Uri uri) {

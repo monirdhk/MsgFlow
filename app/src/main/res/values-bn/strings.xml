@@ -1,0 +1,461 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (C) 2026 Monir Hossain / MsgFlow contributors
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  -->
+<resources>
+    <string name="app_name">MsgFlow</string>
+    <string name="app_tagline">ইম্পোর্ট. সাজান. পাঠান.</string>
+    <string name="app_description">অ্যান্ড্রয়েডের জন্য স্মার্ট অফলাইন SMS ও কনট্যাক্ট ম্যানেজার</string>
+
+    <!-- General UI -->
+    <string name="save">সেভ</string>
+    <string name="cancel">বাতিল</string>
+    <string name="ok">ঠিক আছে</string>
+    <string name="delete">মুছুন</string>
+    <string name="edit">এডিট</string>
+    <string name="add">যোগ করুন</string>
+    <string name="create">তৈরি করুন</string>
+    <string name="rename">নাম পরিবর্তন</string>
+    <string name="export">এক্সপোর্ট</string>
+    <string name="merge">মার্জ</string>
+    <string name="search">খুঁজুন</string>
+    <string name="sort">সাজান</string>
+    <string name="select">নির্বাচন</string>
+    <string name="select_all">সব নির্বাচন</string>
+    <string name="help">সহায়তা</string>
+    <string name="loading">লোড হচ্ছে…</string>
+    <string name="calculating">হিসাব হচ্ছে…</string>
+    <string name="switch_language">ভাষা (Language)</string>
+    <string name="language_auto">অটো (সিস্টেম)</string>
+    <string name="language_prefix">বর্তমান: %1$s</string>
+    <string name="not_selected">নির্বাচিত নয়</string>
+    <string name="unknown">অজানা</string>
+    <string name="unknown_error">অজানা ত্রুটি (%1$s)</string>
+    <string name="none">কিছু নেই</string>
+    <string name="yes">হ্যাঁ</string>
+    <string name="no">না</string>
+
+    <!-- Primary Navigation -->
+    <string name="nav_home">হোম</string>
+    <string name="nav_dashboard">ড্যাশবোর্ড</string>
+    <string name="nav_contacts">কনট্যাক্ট</string>
+    <string name="nav_campaigns">ক্যাম্পেইন</string>
+    <string name="nav_import">ইম্পোর্ট</string>
+    <string name="nav_import_full">Excel ইম্পোর্ট</string>
+    <string name="nav_history">হিস্ট্রি</string>
+    <string name="nav_history_full">SMS হিস্ট্রি</string>
+    <string name="nav_settings">সেটিংস</string>
+    <string name="open_drawer">মেনু খুলুন</string>
+
+    <!-- Dashboard -->
+    <string name="title_home">ড্যাশবোর্ড</string>
+    <string name="title_settings">সেটিংস</string>
+    <string name="stat_total_contacts">মোট কনট্যাক্ট</string>
+    <string name="stat_total_lists">কনট্যাক্ট লিস্ট</string>
+    <string name="stat_total_campaigns">ক্যাম্পেইন</string>
+    <string name="stat_total_sent">পাঠানো SMS</string>
+    <string name="stat_pending">অপেক্ষমাণ SMS</string>
+    <string name="stat_failed">ব্যর্থ SMS</string>
+    <string name="quick_actions">দ্রুত কাজ</string>
+    <string name="action_new_campaign">নতুন ক্যাম্পেইন</string>
+    <string name="action_create_list">লিস্ট তৈরি</string>
+    <string name="action_add_contact">কনট্যাক্ট যোগ</string>
+    <string name="action_import_excel">Excel ইম্পোর্ট</string>
+    <string name="action_view_history">SMS হিস্ট্রি</string>
+    <string name="recent_activity">সাম্প্রতিক কার্যক্রম</string>
+    <string name="recent_campaigns">সাম্প্রতিক ক্যাম্পেইন</string>
+    <string name="recent_sms_activity">সাম্প্রতিক SMS</string>
+    <string name="last_contact_list">সর্বশেষ কনট্যাক্ট লিস্ট</string>
+    <string name="recent_failed_messages">সাম্প্রতিক ব্যর্থ মেসেজ</string>
+    <string name="no_recent_activity">এখনো কোনো কার্যক্রম নেই। শুরু করতে কনট্যাক্ট যোগ করুন বা নতুন ক্যাম্পেইন তৈরি করুন।</string>
+    <string name="no_recent_failed">কোনো ব্যর্থ মেসেজ নেই।</string>
+    <string name="greeting_morning">শুভ সকাল</string>
+    <string name="greeting_afternoon">শুভ অপরাহ্ন</string>
+    <string name="greeting_evening">শুভ সন্ধ্যা</string>
+    <string name="hero_title">কয়েক ট্যাপেই সবার কাছে পৌঁছান</string>
+    <string name="hero_subtitle">কনট্যাক্ট বেছে নিন, মেসেজ লিখুন—MsgFlow নিরাপদে একে একে পাঠিয়ে দেবে।</string>
+    <string name="active_campaign_running">এখন পাঠানো হচ্ছে</string>
+    <string name="active_campaign_paused">ক্যাম্পেইন পজ করা আছে</string>
+    <string name="active_campaign_tap_to_open">অগ্রগতি দেখতে বা চালু করতে ট্যাপ করুন</string>
+    <string name="delivery_summary">ডেলিভারি সারসংক্ষেপ</string>
+    <string name="delivery_rate_format">%1$d%% সফল</string>
+    <string name="delivery_rate_empty">এখনো কোনো মেসেজ পাঠানো হয়নি</string>
+    <string name="stat_label_sent">পাঠানো</string>
+    <string name="stat_label_pending">বাকি</string>
+    <string name="stat_label_failed">ব্যর্থ</string>
+    <string name="your_library">আপনার সংগ্রহ</string>
+    <string name="label_contacts">কনট্যাক্ট</string>
+    <string name="label_lists">লিস্ট</string>
+    <string name="label_campaigns">ক্যাম্পেইন</string>
+    <string name="view_all">সব দেখুন</string>
+    <string name="recipients_format">%1$d জন প্রাপক</string>
+    <string name="empty_campaigns_short">এখনো কোনো ক্যাম্পেইন নেই। শুরু করতে \"নতুন ক্যাম্পেইন\" ট্যাপ করুন।</string>
+    <string name="no_contact_lists_hint">কোনো কনট্যাক্ট লিস্ট নেই। কনট্যাক্ট সাজাতে একটি লিস্ট তৈরি করুন।</string>
+    <string name="add_manually">নিজে লিখুন</string>
+    <string name="pick_from_phone_contacts">ফোন কনট্যাক্ট থেকে নিন</string>
+    <string name="add_another">আরেকজন যোগ করুন</string>
+    <string name="contact_picker_unavailable">এই ডিভাইসে কনট্যাক্টস অ্যাপ পাওয়া যায়নি।</string>
+    <string name="picked_contact_invalid">এই কনট্যাক্টে সঠিক মোবাইল নম্বর নেই।</string>
+    <string name="picked_contact_duplicate">আগে থেকেই \"%1$s\" নামে সেভ আছে।</string>
+    <string name="picked_contact_added">\"%1$s\" যোগ করা হয়েছে।</string>
+    <string name="drawer_section_app">অ্যাপ</string>
+    <string name="drawer_section_support">সহায়তা ও তথ্য</string>
+    <string name="help_guide">সহায়তা ও গাইড</string>
+    <string name="delete_source_lists_after_merge">মার্জ করার পর পুরোনো লিস্ট মুছে ফেলুন (কনট্যাক্ট থাকবে)</string>
+    <string name="merged_list_name">নতুন মার্জড লিস্টের নাম</string>
+    <string name="merged_list_details">মার্জড লিস্টের বিবরণ</string>
+    <string name="list_name_required">লিস্টের নাম দিতে হবে।</string>
+    <string name="empty_contacts_title">এখনো কোনো কনট্যাক্ট নেই</string>
+    <string name="empty_lists_title">কোনো কনট্যাক্ট লিস্ট নেই</string>
+    <string name="empty_campaigns_title">কোনো ক্যাম্পেইন নেই</string>
+    <string name="empty_history_title">কোনো SMS রেকর্ড নেই</string>
+
+    <!-- Contacts & Lists -->
+    <string name="tab_all_contacts">সব কনট্যাক্ট</string>
+    <string name="tab_contact_lists">কনট্যাক্ট লিস্ট</string>
+    <string name="search_contacts_hint">নাম, নম্বর, গ্রুপ বা নোট খুঁজুন…</string>
+    <string name="search_lists_hint">লিস্ট খুঁজুন…</string>
+    <string name="add_contact">কনট্যাক্ট যোগ</string>
+    <string name="edit_contact">কনট্যাক্ট এডিট</string>
+    <string name="contact_details">কনট্যাক্টের বিবরণ</string>
+    <string name="empty_contacts">কোনো কনট্যাক্ট নেই। + ট্যাপ করে যোগ করুন বা Excel/CSV ইম্পোর্ট করুন।</string>
+    <string name="empty_lists">কোনো লিস্ট নেই। + ট্যাপ করে নতুন লিস্ট তৈরি করুন।</string>
+    <string name="field_name">পুরো নাম</string>
+    <string name="field_phone">মোবাইল নম্বর</string>
+    <string name="field_email">ইমেইল (ঐচ্ছিক)</string>
+    <string name="field_employee_id">আইডি / রেফারেন্স (ঐচ্ছিক)</string>
+    <string name="field_designation">পদবি / ভূমিকা (ঐচ্ছিক)</string>
+    <string name="field_department">গ্রুপ / ক্যাটাগরি (ঐচ্ছিক)</string>
+    <string name="field_organization">প্রতিষ্ঠান / স্থান (ঐচ্ছিক)</string>
+    <string name="field_notes">নোট (ঐচ্ছিক)</string>
+    <string name="create_list">লিস্ট তৈরি করুন</string>
+    <string name="edit_list">লিস্ট এডিট করুন</string>
+    <string name="list_name">লিস্টের নাম</string>
+    <string name="list_description">বিবরণ (ঐচ্ছিক)</string>
+    <string name="merge_lists">লিস্ট মার্জ করুন</string>
+    <string name="add_to_list">লিস্টে যোগ করুন</string>
+    <string name="remove_from_list">লিস্ট থেকে সরান</string>
+    <string name="send_campaign_to_list">SMS পাঠান</string>
+    <string name="member_count_format">%1$d জন কনট্যাক্ট</string>
+    <string name="duplicate_phone_title">একই মোবাইল নম্বর আছে</string>
+    <string name="delete_contact_confirm">এই কনট্যাক্টটি মুছে ফেলবেন? সব লিস্ট থেকেও এটি সরে যাবে।</string>
+    <string name="delete_list_confirm">\"%1$s\" লিস্টটি মুছে ফেলবেন? ভেতরের কনট্যাক্টগুলো নিরাপদ থাকবে।</string>
+    <string name="export_contacts">কনট্যাক্ট এক্সপোর্ট</string>
+
+    <!-- Excel Import -->
+    <string name="import_excel">ফাইল ইম্পোর্ট</string>
+    <string name="click_to_import">Excel (.xls/.xlsx), ODS বা CSV ফাইল নিন</string>
+    <string name="import_mode_contacts">কনট্যাক্ট ইম্পোর্ট</string>
+    <string name="import_mode_campaign">SMS ক্যাম্পেইন ইম্পোর্ট</string>
+    <string name="select_spreadsheet_file">ফাইল নির্বাচন করুন</string>
+    <string name="supported_formats_hint">.xls, .xlsx, .ods ও .csv সাপোর্ট করে (সর্বোচ্চ ৫,০০০ সারি, বাংলা UTF-8 সহ)</string>
+    <string name="column_mapping_title">কলাম মিলিয়ে নিন</string>
+    <string name="validation_report_title">যাচাইকরণ রিপোর্ট</string>
+    <string name="skip_duplicates">ডুপ্লিকেট বাদ দিন</string>
+    <string name="update_existing">আগেরটি আপডেট করুন</string>
+    <string name="manual_resolution">নিজে বাছাই করুন</string>
+    <string name="create_campaign_draft">ক্যাম্পেইন ড্রাফট তৈরি</string>
+
+    <!-- Campaigns -->
+    <string name="new_campaign">নতুন ক্যাম্পেইন</string>
+    <string name="campaign_name">ক্যাম্পেইনের নাম</string>
+    <string name="campaign_preview">প্রিভিউ দেখুন</string>
+    <string name="campaign_report">রিপোর্ট</string>
+    <string name="mode_same_message">একই মেসেজ</string>
+    <string name="mode_individual_message">আলাদা মেসেজ</string>
+    <string name="composer_char_limit_standard">%1$d / 160 অক্ষর</string>
+    <string name="composer_char_multi_standard">%1$d অক্ষর</string>
+    <string name="composer_char_limit_unicode">%1$d / 70 অক্ষর · বাংলা / ইমোজি</string>
+    <string name="composer_char_multi_unicode">%1$d অক্ষর · বাংলা / ইমোজি</string>
+    <string name="composer_char_initial">0 / 160 অক্ষর</string>
+    <string name="composer_sms_initial">0 SMS</string>
+    <string name="composer_sms_count_format">%1$d SMS</string>
+    <string name="personalize_title">মেসেজে ব্যক্তিগত তথ্য বসান (ঐচ্ছিক)</string>
+    <string name="personalize_hint">ট্যাপ করলে প্রত্যেক প্রাপকের তথ্য নিজে থেকেই বসবে (যেমন: হ্যালো {name})</string>
+    <string name="chip_var_name">+ নাম</string>
+    <string name="chip_var_phone">+ নম্বর</string>
+    <string name="chip_var_note">+ নোট</string>
+    <string name="chip_var_more">+ আরও…</string>
+    <string name="more_variables_title">মেসেজে তথ্য যোগ করুন</string>
+    <string name="var_label_email">ইমেইল</string>
+    <string name="var_label_organization">প্রতিষ্ঠান / স্থান</string>
+    <string name="var_label_group">গ্রুপ / ক্যাটাগরি</string>
+    <string name="var_label_role">পদবি / ভূমিকা</string>
+    <string name="var_label_id">আইডি / রেফারেন্স</string>
+    <string name="var_label_custom_column">কলাম: %1$s</string>
+    <string name="source_all_contacts">সব কনট্যাক্ট</string>
+    <string name="source_contact_list">কনট্যাক্ট লিস্ট</string>
+    <string name="source_selected_contacts">নির্বাচিত কনট্যাক্ট</string>
+    <string name="source_excel_import">Excel ইম্পোর্ট</string>
+    <string name="start_campaign">পাঠানো শুরু</string>
+    <string name="pause_campaign">পজ করুন</string>
+    <string name="resume_campaign">আবার চালু</string>
+    <string name="cancel_campaign">ক্যাম্পেইন বাতিল</string>
+    <string name="retry_failed">ব্যর্থগুলো পুনরায় পাঠান</string>
+    <string name="export_report">রিপোর্ট এক্সপোর্ট</string>
+    <string name="empty_campaigns">কোনো ক্যাম্পেইন নেই। + ট্যাপ করে প্রথম SMS ক্যাম্পেইন তৈরি করুন।</string>
+    <string name="status_draft">ড্রাফট</string>
+    <string name="status_ready">প্রস্তুত</string>
+    <string name="status_running">পাঠানো হচ্ছে</string>
+    <string name="status_paused">পজ করা</string>
+    <string name="status_completed">সম্পন্ন</string>
+    <string name="status_failed">ব্যর্থ</string>
+    <string name="status_cancelled">বাতিল</string>
+    <string name="status_pending">অপেক্ষমাণ</string>
+    <string name="status_sending">পাঠানো হচ্ছে</string>
+    <string name="status_sent">পাঠানো হয়েছে</string>
+    <string name="status_unknown">অজানা</string>
+    <string name="delivered">ডেলিভার হয়েছে</string>
+    <string name="delivery_failed">ডেলিভারি ব্যর্থ</string>
+    <string name="not_delivered_yet">শুধু সাবমিট হয়েছে</string>
+
+    <!-- SMS History -->
+    <string name="search_history_hint">নাম, নম্বর বা ক্যাম্পেইন খুঁজুন…</string>
+    <string name="empty_history">কোনো SMS রেকর্ড পাওয়া যায়নি।</string>
+    <string name="filter_all">সব</string>
+    <string name="export_history">হিস্ট্রি এক্সপোর্ট</string>
+
+    <!-- Shared labels -->
+    <string name="select_number_column">নম্বর কলাম বাছাই করুন</string>
+    <string name="edit_sms">SMS এডিট করুন</string>
+    <string name="no_template">কোনো টেমপ্লেট নেই</string>
+    <string name="select_sim">সিম নির্বাচন</string>
+    <string name="click_to_select">নির্বাচন করতে ট্যাপ করুন</string>
+    <string name="send_sms">SMS পাঠান</string>
+    <string name="no_data_imported">কোনো ডেটা ইম্পোর্ট করা হয়নি</string>
+    <string name="send_section_title">দ্রুত পাঠান</string>
+    <string name="history_section_title">সাম্প্রতিক ফাইল</string>
+
+    <!-- Settings -->
+    <string name="category_features">পাঠানো ও সিম</string>
+    <string name="send_delay">পাঠানোর মধ্যবর্তী বিরতি</string>
+    <string name="send_delay_summary">অপারেটর লিমিট মেনে চলতে প্রতিটি SMS-এর মাঝে বিরতি</string>
+    <string name="randomize_delay">বিরতি এলোমেলো করুন</string>
+    <string name="randomize_delay_summary">প্রতিটি মেসেজের মাঝে কিছুটা ভিন্ন বিরতি নেবে</string>
+    <string name="sms_cost">আনুমানিক SMS খরচ</string>
+    <string name="sms_cost_summary">প্রিভিউতে মোট খরচ দেখার জন্য প্রতি SMS-এর হার</string>
+    <string name="default_sim">ডিফল্ট সিম কার্ড</string>
+    <string name="default_sim_summary">নতুন ক্যাম্পেইনে আগে থেকেই এই সিম নির্বাচিত থাকবে</string>
+    <string name="ask_every_campaign">প্রতিবার জিজ্ঞেস করুন</string>
+    <string name="category_storage">ডেটা ও ব্যাকআপ</string>
+    <string name="backup_database">ডেটাবেজ ব্যাকআপ</string>
+    <string name="backup_database_summary">কনট্যাক্ট, লিস্ট, ক্যাম্পেইন ও হিস্ট্রির অফলাইন কপি রাখুন</string>
+    <string name="backup_saved_success">ব্যাকআপ সফলভাবে সেভ হয়েছে।</string>
+    <string name="backup_failed_prefix">ব্যাকআপ ব্যর্থ: %1$s</string>
+    <string name="restore_database">ব্যাকআপ রিস্টোর</string>
+    <string name="restore_database_summary">আগের MsgFlow ব্যাকআপ ফাইল থেকে ডেটা ফিরিয়ে আনুন</string>
+    <string name="pause_before_restore">রিস্টোর করার আগে চলমান ক্যাম্পেইন পজ করুন।</string>
+    <string name="confirm_restore_msg">বর্তমান ডেটা মুছে এই ব্যাকআপটি বসাবেন? আগে বর্তমান ডেটার ব্যাকআপ রেখে নিন।</string>
+    <string name="restore_action">রিস্টোর</string>
+    <string name="restore_success">ব্যাকআপ রিস্টোর হয়েছে। রিলোড হচ্ছে…</string>
+    <string name="restore_failed_prefix">রিস্টোর ব্যর্থ: %1$s</string>
+    <string name="clear_cache">অস্থায়ী ক্যাশ মুছুন</string>
+    <string name="clear_cache_summary">শুধু অস্থায়ী ফাইল মুছবে; আপনার ডেটাবেজ নিরাপদ থাকবে</string>
+    <string name="category_appearance">দেখতে যেমন</string>
+    <string name="dark_mode">থিম</string>
+    <string name="dark_mode_summary_on">ডার্ক</string>
+    <string name="dark_mode_summary_off">লাইট</string>
+    <string name="dark_mode_summary_system">সিস্টেম অনুযায়ী</string>
+    <string name="dark_mode_option_on">ডার্ক</string>
+    <string name="dark_mode_option_off">লাইট</string>
+    <string name="dark_mode_option_system">সিস্টেম অনুযায়ী</string>
+    <string name="category_others">তথ্য ও আইনগত</string>
+    <string name="debug_log">ডিবাগ লগ এক্সপোর্ট</string>
+    <string name="about_app">MsgFlow সম্পর্কে</string>
+    <string name="open_source_licenses">ওপেন সোর্স লাইসেন্স</string>
+
+    <!-- About Activity -->
+    <string name="version_format">ভার্সন %s</string>
+    <string name="source_code">সোর্স কোড</string>
+    <string name="feedback">সমস্যা জানান</string>
+    <string name="disclaimer">সতর্কীকরণ</string>
+    <string name="privacy_policy">গোপনীয়তা নীতি</string>
+    <string name="license">লাইসেন্স</string>
+    <string name="made_by">MsgFlow · অফলাইন SMS ও কনট্যাক্ট ম্যানেজার (GPL-3.0-or-later)</string>
+    <string name="visit_source_code">সোর্স কোড দেখুন</string>
+    <string name="going_to_url">ব্রাউজারে %s খুলবেন?</string>
+    <string name="visit">খুলুন</string>
+    <string name="check_update">আপডেট চেক করুন</string>
+
+    <!-- Edit & Status -->
+    <string name="edit_info">তথ্য এডিট</string>
+    <string name="sending">পাঠানো হচ্ছে</string>
+
+    <!-- Messages & Toasts -->
+    <string name="error_loading_document">ডকুমেন্ট লোড করা যায়নি।</string>
+    <string name="permission_denied_exit">SMS অনুমতি দেওয়া হয়নি। আপনি তবুও অফলাইনে কনট্যাক্ট ও লিস্ট পরিচালনা করতে পারবেন।</string>
+    <string name="permission_rationale_sms">আপনার নির্বাচিত সিম দিয়ে SMS পাঠাতে MsgFlow-এর SMS, ফোন স্টেট (সিম চেনার জন্য) এবং নোটিফিকেশন অনুমতি প্রয়োজন।</string>
+    <string name="grant_permissions">অনুমতি দিন</string>
+    <string name="disagree_exit">অসম্মত ও বের হন</string>
+    <string name="read_and_agree">পড়েছি ও সম্মত</string>
+    <string name="no_sim_found_exit">কোনো সক্রিয় সিম পাওয়া যায়নি। অফলাইন সুবিধাগুলো চালু থাকবে।</string>
+    <string name="sim_unavailable_paused">নির্বাচিত সিমটি পাওয়া যাচ্ছে না। ক্যাম্পেইন নিজে থেকেই পজ হয়েছে (অন্য সিমে যায়নি)।</string>
+    <string name="load_success">ফাইল সফলভাবে লোড হয়েছে</string>
+    <string name="load_failed">লোড ব্যর্থ: %s</string>
+    <string name="external_link_detected">বাইরের ফাইল পাওয়া গেছে: %s</string>
+    <string name="history_data_found">আগের কলাম ম্যাপিং পাওয়া গেছে</string>
+    <string name="cannot_open_link">লিংক খোলা যায়নি: %s</string>
+    <string name="fgs_timeout_msg">সার্ভিসের সময়সীমা শেষ হয়েছে; ক্যাম্পেইন নিরাপদে পজ হয়েছে।</string>
+    <string name="sending_cancelled">ক্যাম্পেইন বাতিল হয়েছে</string>
+    <string name="preparing_to_send">প্রস্তুত হচ্ছে…</string>
+    <string name="sending_completed">সম্পন্ন</string>
+    <string name="sms_sent_success">#%1$d [%2$s] পাঠানো হয়েছে</string>
+    <string name="sms_sent_failed">#%1$d [%2$s] ব্যর্থ (কোড %3$d)</string>
+    <string name="notification_title">MsgFlow ক্যাম্পেইন</string>
+    <string name="notification_progress_format">পাঠানো: %1$d · বাকি: %2$d</string>
+    <string name="notification_recovery_title">ক্যাম্পেইন নিরাপদে পজ করা হয়েছে</string>
+    <string name="notification_recovery_text">%1$d টি অসম্পূর্ণ ক্যাম্পেইন পজ হয়েছে। %2$d টি অনিশ্চিত SMS পর্যালোচনার জন্য UNKNOWN হিসেবে রাখা হয়েছে।</string>
+    <string name="select_number_column_dialog_title">মোবাইল নম্বরের কলাম নির্বাচন করুন</string>
+    <string name="preview_recipient_title">প্রাপক: %1$s</string>
+    <string name="row_number_header">#</string>
+    <string name="no_recipients_selected">কোনো প্রাপক নির্বাচিত হয়নি</string>
+    <string name="confirm_send_title">পাঠানোর আগে নিশ্চিত করুন</string>
+    <string name="confirm_send_msg_format">%1$d জনকে SMS পাঠাবেন?\nআনুমানিক খরচ: %2$.2f</string>
+    <string name="send_now">পাঠানো শুরু করুন</string>
+    <string name="send_selected_count">নির্বাচিত %1$d জনকে পাঠান</string>
+    <string name="unknown_sim">অজানা সিম কার্ড</string>
+    <string name="sim_slot_format">সিম %1$d · %2$s</string>
+    <string name="done">সম্পন্ন</string>
+    <string name="cancelled">বাতিল হয়েছে</string>
+    <string name="close">বন্ধ</string>
+    <string name="service_start_failed">সার্ভিস চালু করা যায়নি</string>
+    <string name="all_messages_confirmed">সব মেসেজ প্রক্রিয়া সম্পন্ন</string>
+    <string name="error_unsupported_format">অসমর্থিত ফাইল ফরম্যাট (.xls, .xlsx, .ods বা .csv দিন)</string>
+    <string name="error_no_header">হেডার সারি পাওয়া যায়নি (ফাইলটি ফাঁকা)</string>
+    <string name="error_non_continuous_columns">ডেটা কলামগুলো ধারাবাহিক নয়</string>
+    <string name="error_empty_content">কোনো ডেটা সারি পাওয়া যায়নি</string>
+    <string name="error_empty_title_column">হেডার কলামে ফাঁকা নাম রয়েছে</string>
+    <string name="error_load_data_first">আগে ফাইল ইম্পোর্ট করুন</string>
+    <string name="error_edit_content_first">আগে SMS মেসেজ লিখুন</string>
+    <string name="error_no_sim">কোনো সক্রিয় সিম কার্ড পাওয়া যায়নি</string>
+    <string name="select_sim_dialog_title">পাঠানোর জন্য ১টি সিম বাছাই করুন</string>
+    <string name="selected_prefix">নির্বাচিত: %1$s</string>
+    <string name="no_available_sim">কোনো সিম পাওয়া যায়নি</string>
+    <string name="data_ready_format">পাঠানোর জন্য প্রস্তুত</string>
+    <string name="no_template_content">মেসেজ ফাঁকা</string>
+    <string name="set_sms_rate_title">SMS রেট সেট করুন</string>
+    <string name="error_invalid_rate_range">০ থেকে ১০-এর মধ্যে সংখ্যা দিন</string>
+    <string name="error_invalid_number">সঠিক সংখ্যা দিন</string>
+    <string name="confirm_clear_cache_msg">অস্থায়ী ক্যাশ ফাইল মুছবেন? আপনার কনট্যাক্ট, লিস্ট, ক্যাম্পেইন বা হিস্ট্রি মুছবে না।</string>
+    <string name="clear">মুছুন</string>
+    <string name="cache_cleared">অস্থায়ী ক্যাশ পরিষ্কার হয়েছে</string>
+    <string name="export_log_failed_prefix">এক্সপোর্ট ব্যর্থ: %1$s</string>
+    <string name="current_cache_size_prefix">অস্থায়ী ক্যাশ: %1$s</string>
+    <string name="error_calc_cache_size">ক্যাশ সাইজ হিসাব করা যায়নি</string>
+    <string name="variable_selection_title">তথ্য বসান</string>
+    <string name="confirm_clear_title">মুছবেন?</string>
+    <string name="confirm_clear_msg">মেসেজ বক্স পরিষ্কার করবেন?</string>
+    <string name="edit_unsaved_title">অসংরক্ষিত পরিবর্তন</string>
+    <string name="edit_unsaved_msg">সেভ না করেই বের হবেন?</string>
+    <string name="error_import_data_first">আগে একটি ফাইল ইম্পোর্ট করুন</string>
+    <string name="currency_sms_rate">৳ %1$.2f</string>
+    <string name="save_success">সেভ হয়েছে</string>
+    <string name="currency_unit">৳</string>
+    <string name="hint_sms_rate">প্রতি SMS-এর খরচ</string>
+    <string name="slot_description">সিম %1$d · %2$s</string>
+    <string name="tip_sms_preview">টিপ: মেসেজ দেখতে যেকোনো সারিতে ট্যাপ করুন</string>
+    <string name="preview_and_send">প্রিভিউ ও পাঠান</string>
+    <string name="edit_hint">আপনার SMS মেসেজ লিখুন…</string>
+    <string name="file_too_large">ফাইলটি অনেক বড় (&gt; %1$s)</string>
+    <string name="file_too_much_row">ফাইলে সারির সংখ্যা সীমার বেশি (&gt; %1$d)</string>
+    <string name="deduplication_result">%1$d টি ডুপ্লিকেট নম্বর বাদ দেওয়া হয়েছে</string>
+    <string name="skip_message">বাদ দিন</string>
+    <string name="edit_message">মেসেজ এডিট</string>
+    <string name="cancel_send">বাতিল</string>
+    <string name="pending">অপেক্ষমাণ</string>
+    <string name="waiting">অপেক্ষায়</string>
+    <string name="submitted">সাবমিট হয়েছে</string>
+    <string name="sent">পাঠানো</string>
+    <string name="failed">ব্যর্থ</string>
+    <string name="paused">পজ করা</string>
+
+    <!-- Contact Edit Progressive Disclosure -->
+    <string name="contact_more_details_show">আরও তথ্য (ঐচ্ছিক)</string>
+    <string name="contact_more_details_hide">অতিরিক্ত তথ্য লুকান</string>
+    <string name="contact_phone_helper">শুরুর শূন্য ঠিক থাকবে (যেমন: 017XXXXXXXX)</string>
+
+    <!-- Simplified Import & Sample CSV -->
+    <string name="import_mode_title">কী ইম্পোর্ট করতে চান?</string>
+    <string name="import_mode_contacts_desc">Excel বা CSV থেকে নাম, মোবাইল নম্বর ও নোট আনুন</string>
+    <string name="import_mode_campaign_desc">শিট থেকে প্রত্যেকের জন্য আলাদা ব্যক্তিগত SMS পাঠান</string>
+    <string name="import_formats_title">সমর্থিত ফরম্যাট ও নিরাপত্তা</string>
+    <string name="import_formats_body">• Excel (.xls, .xlsx), ODS ও CSV (সর্বোচ্চ ৫,০০০ সারি)\n• সম্পূর্ণ বাংলা ও UTF-8 সাপোর্ট\n• শুরুর শূন্য (013–019) ঠিক করে ও ডুপ্লিকেট শনাক্ত করে\n• সেভ বা পাঠানোর আগে সম্পূর্ণ প্রিভিউ ও নিশ্চয়তা</string>
+    <string name="download_sample_csv">নমুনা ফাইল ডাউনলোড</string>
+    <string name="sample_saved_success">নমুনা ফাইল সেভ হয়েছে। Excel বা Sheets-এ খুলে এডিট করুন।</string>
+    <string name="sample_save_failed">নমুনা ফাইল সেভ করা যায়নি: %1$s</string>
+
+    <!-- Simplified Campaign Composer, Templates, Paste Numbers, Live Preview -->
+    <string name="campaign_name_optional_hint">ক্যাম্পেইনের নাম (ঐচ্ছিক)</string>
+    <string name="section_send_to">যাদের পাঠাবেন</string>
+    <string name="section_message">মেসেজ</string>
+    <string name="section_sim_card">সিম কার্ড</string>
+    <string name="source_paste_numbers">নম্বর পেস্ট করুন</string>
+    <string name="source_pick_contacts">কনট্যাক্ট বাছাই</string>
+    <string name="paste_numbers_hint">নম্বর পেস্ট করুন (প্রতি লাইনে একটি বা কমা দিয়ে)</string>
+    <string name="paste_numbers_helper">টিপ: নামসহও লিখতে পারেন (যেমন: রহিম, 01712345678)</string>
+    <string name="paste_numbers_count">%1$d টি সঠিক নম্বর প্রস্তুত</string>
+    <string name="paste_numbers_empty">উপরে অন্তত একটি মোবাইল নম্বর পেস্ট করুন</string>
+    <string name="btn_templates">টেমপ্লেট</string>
+    <string name="btn_save_template">সেভ</string>
+    <string name="templates_dialog_title">সেভ করা টেমপ্লেট</string>
+    <string name="templates_empty">কোনো টেমপ্লেট নেই। মেসেজ লিখে সেভ বাটনে ট্যাপ করুন।</string>
+    <string name="save_template_title">টেমপ্লেট হিসেবে সেভ</string>
+    <string name="save_template_name_hint">টেমপ্লেটের নাম (যেমন: ঈদের শুভেচ্ছা)</string>
+    <string name="template_saved">টেমপ্লেট সেভ হয়েছে</string>
+    <string name="template_deleted">টেমপ্লেট মুছে ফেলা হয়েছে</string>
+    <string name="template_empty_error">টেমপ্লেট সেভ করতে আগে মেসেজ লিখুন</string>
+    <string name="live_preview_title">নমুনা প্রিভিউ (%1$s)</string>
+    <string name="live_preview_sample_name">রহিম</string>
+    <string name="sim_locked_hint">১টি সিমে লক থাকবে · সিম না পেলে নিজেই পজ হবে</string>
+    <string name="sim_tap_to_grant">সিম দেখতে ও বাছাই করতে অনুমতি দিন</string>
+    <string name="sim_none_detected">কোনো সক্রিয় সিম পাওয়া যায়নি (ড্রাফট সেভ করতে পারবেন)</string>
+    <string name="excel_mode_label">Excel মেসেজ মোড</string>
+    <string name="individual_mode_note">প্রত্যেক প্রাপক শিটে থাকা তার নিজের মেসেজ পাবে (প্রিভিউতে যেকোনোটি এডিট করা যাবে)।</string>
+    <string name="choose_list">লিস্ট বাছাই</string>
+    <string name="pick_contacts">কনট্যাক্ট বাছাই</string>
+    <string name="import_file">ফাইল ইম্পোর্ট</string>
+
+    <!-- Preview Screen Cards & Schedule -->
+    <string name="preview_stat_recipients">প্রাপক</string>
+    <string name="preview_stat_total_sms">মোট SMS</string>
+    <string name="preview_stat_sim">সিম</string>
+    <string name="preview_skipped_summary">%1$d টি বাদ পড়েছে (%2$d ডুপ্লিকেট, %3$d ভুল)</string>
+    <string name="preview_cost_interval_format">আনুমানিক খরচ: ৳%1$.2f · বিরতি: %2$.1f সে.</string>
+    <string name="preview_interval_only_format">বিরতি: %1$.1f সে. (%2$s)</string>
+    <string name="delay_randomized">এলোমেলো</string>
+    <string name="delay_fixed">নির্দিষ্ট</string>
+    <string name="preview_tap_to_edit">পাঠানোর আগে কারো মেসেজ দেখতে বা এডিট করতে তার ওপর ট্যাপ করুন।</string>
+    <string name="save_draft">ড্রাফট সেভ</string>
+
+    <!-- Reuse Campaign & Scheduled Reminder -->
+    <string name="reuse_campaign">আবার পাঠান</string>
+    <string name="reuse_copy_suffix">%1$s (কপি)</string>
+    <string name="schedule_campaign">শিডিউল</string>
+    <string name="schedule_for_later">রিমাইন্ডার শিডিউল (ঐচ্ছিক)</string>
+    <string name="schedule_subtitle_none">এখনই পাঠান, অথবা নির্দিষ্ট তারিখ ও সময় ঠিক করুন</string>
+    <string name="schedule_subtitle_set">নির্ধারিত সময়: %1$s</string>
+    <string name="schedule_clear">শিডিউল মুছুন</string>
+    <string name="schedule_saved_toast">%1$s-এর জন্য রিমাইন্ডার সেট হয়েছে</string>
+    <string name="schedule_cleared_toast">শিডিউল মুছে ফেলা হয়েছে</string>
+    <string name="schedule_past_time_error">দয়া করে ভবিষ্যতের তারিখ ও সময় বাছাই করুন।</string>
+    <string name="schedule_save_and_set">সেভ ও শিডিউল</string>
+    <string name="schedule_notification_title">নির্ধারিত SMS প্রস্তুত: %1$s</string>
+    <string name="schedule_notification_body">%2$s দিয়ে %1$d টি মেসেজ পাঠাতে প্রস্তুত। শুরু করতে ট্যাপ করুন।</string>
+    <string name="schedule_banner_format">শিডিউল করা: %1$s · পরিবর্তনে ট্যাপ করুন</string>
+    <string name="start_now_action">এখনই শুরু</string>
+
+    <!-- Auto-Pause Batch Limit -->
+    <string name="batch_limit_title">অটো-পজ ব্যাচ লিমিট</string>
+    <string name="batch_limit_summary_off">সীমাহীন (শেষ না হওয়া পর্যন্ত পাঠাবে)</string>
+    <string name="batch_limit_summary_on">প্রতি %1$d টি SMS-এর পর নিজে থেকেই পজ হবে</string>
+    <string name="batch_limit_option_off">বন্ধ (সীমাহীন)</string>
+    <string name="batch_limit_option_format">প্রতিবারে %1$d টি SMS</string>
+    <string name="batch_limit_custom">নিজের সংখ্যা দিন…</string>
+    <string name="batch_limit_custom_hint">অটো-পজের আগে SMS সংখ্যা</string>
+    <string name="batch_limit_invalid">১ থেকে ৫০০০-এর মধ্যে সংখ্যা দিন</string>
+</resources>

@@ -161,12 +161,19 @@ public class MainActivity extends AppCompatActivity {
         drawerNav.setNavigationItemSelectedListener(item -> {
             drawerLayout.closeDrawer(GravityCompat.START);
             int id = item.getItemId();
-            if (id == R.id.drawer_dashboard) navigateTo(SECTION_DASHBOARD);
-            else if (id == R.id.drawer_contacts) navigateTo(SECTION_CONTACTS);
-            else if (id == R.id.drawer_campaigns) navigateTo(SECTION_CAMPAIGNS);
-            else if (id == R.id.drawer_import) navigateTo(SECTION_IMPORT);
-            else if (id == R.id.drawer_history) navigateTo(SECTION_HISTORY);
-            else if (id == R.id.drawer_settings) navigateTo(SECTION_SETTINGS);
+            if (id == R.id.drawer_settings) {
+                navigateTo(SECTION_SETTINGS);
+            } else if (id == R.id.drawer_about) {
+                startActivity(new Intent(this, AboutActivity.class));
+            } else if (id == R.id.drawer_help) {
+                MarkdownActivity.open(this, getString(R.string.help_guide), R.raw.help);
+            } else if (id == R.id.drawer_privacy) {
+                MarkdownActivity.open(this, getString(R.string.privacy_policy), R.raw.privacy);
+            } else if (id == R.id.drawer_disclaimer) {
+                MarkdownActivity.open(this, getString(R.string.disclaimer), R.raw.disclaimer);
+            } else if (id == R.id.drawer_licenses) {
+                MarkdownActivity.open(this, getString(R.string.open_source_licenses), R.raw.licenses);
+            }
             return true;
         });
 
@@ -243,34 +250,27 @@ public class MainActivity extends AppCompatActivity {
 
     private void updateChrome(int section) {
         bottomNav.setVisibility(View.VISIBLE);
+        drawerNav.getMenu().findItem(R.id.drawer_settings).setChecked(section == SECTION_SETTINGS);
         switch (section) {
             case SECTION_CONTACTS -> {
                 toolbar.setTitle(R.string.nav_contacts);
-                drawerNav.setCheckedItem(R.id.drawer_contacts);
                 bottomNav.getMenu().findItem(R.id.nav_contacts).setChecked(true);
             }
             case SECTION_CAMPAIGNS -> {
                 toolbar.setTitle(R.string.nav_campaigns);
-                drawerNav.setCheckedItem(R.id.drawer_campaigns);
                 bottomNav.getMenu().findItem(R.id.nav_campaigns).setChecked(true);
             }
             case SECTION_IMPORT -> {
                 toolbar.setTitle(R.string.nav_import_full);
-                drawerNav.setCheckedItem(R.id.drawer_import);
                 bottomNav.getMenu().findItem(R.id.nav_import).setChecked(true);
             }
             case SECTION_HISTORY -> {
                 toolbar.setTitle(R.string.nav_history_full);
-                drawerNav.setCheckedItem(R.id.drawer_history);
                 bottomNav.getMenu().findItem(R.id.nav_history).setChecked(true);
             }
-            case SECTION_SETTINGS -> {
-                toolbar.setTitle(R.string.nav_settings);
-                drawerNav.setCheckedItem(R.id.drawer_settings);
-            }
+            case SECTION_SETTINGS -> toolbar.setTitle(R.string.nav_settings);
             default -> {
                 toolbar.setTitle(R.string.nav_dashboard);
-                drawerNav.setCheckedItem(R.id.drawer_dashboard);
                 bottomNav.getMenu().findItem(R.id.nav_dashboard).setChecked(true);
             }
         }

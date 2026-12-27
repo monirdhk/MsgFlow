@@ -78,6 +78,7 @@ public class SettingFrag extends Fragment {
     private Slider delaySlider;
     private MaterialSwitch randomizeSwitch;
     private TextView delayValueText;
+    private TextView batchLimitSummary;
     private TextView smsRateText;
     private TextView defaultSimSummary;
     private TextView cacheSummary;
@@ -129,6 +130,7 @@ public class SettingFrag extends Fragment {
 
         delaySlider = view.findViewById(R.id.slider_delay);
         delayValueText = view.findViewById(R.id.tv_delay_value);
+        batchLimitSummary = view.findViewById(R.id.tv_batch_limit_summary);
         randomizeSwitch = view.findViewById(R.id.switch_randomize_delay);
         smsRateText = view.findViewById(R.id.tv_sms_rate_value);
         defaultSimSummary = view.findViewById(R.id.tv_default_sim_summary);
@@ -171,6 +173,7 @@ public class SettingFrag extends Fragment {
             }
         });
 
+        root.findViewById(R.id.row_batch_limit).setOnClickListener(v -> showBatchLimitDialog());
         root.findViewById(R.id.card_sms_rate).setOnClickListener(v -> showSmsRateDialog());
 
         root.findViewById(R.id.row_default_sim).setOnClickListener(v -> {
@@ -242,6 +245,74 @@ public class SettingFrag extends Fragment {
                                 SettingManager.setSmsRate(rate);
                             } else {
                                 ToastUtil.show(requireContext(), R.string.error_invalid_rate_range);
+                            }
+                        } catch (NumberFormatException ignored) {
+                            ToastUtil.show(requireContext(), R.string.error_invalid_number);
+                        }
+                    }
+                    refreshUi();
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    private void showBatchLimitDialog() {
+        int[] presets = {0, 50, 100, 200, 500};
+        String[] labels = new String[presets.length + 1];
+        labels[0] = getString(R.string.batch_limit_option_off);
+        for (int i = 1; i < presets.length; i++) {
+            labels[i] = getString(R.string.batch_limit_option_format, presets[i]);
+        }
+        labels[presets.length] = getString(R.string.batch_limit_custom);
+
+        int current = SettingManager.getBatchLimit();
+        int checked = presets.length;
+        for (int i = 0; i < presets.length; i++) {
+            if (presets[i] == current) {
+                checked = i;
+                break;
+            }
+        }
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.batch_limit_title)
+                .setSingleChoiceItems(labels, checked, (d, which) -> {
+                    d.dismiss();
+                    if (which < presets.length) {
+                        SettingManager.setBatchLimit(presets[which]);
+                        refreshUi();
+                    } else {
+                        showCustomBatchLimitDialog();
+                    }
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    private void showCustomBatchLimitDialog() {
+        View view = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_edit_text, null);
+        TextInputLayout inputLayout = view.findViewById(R.id.edit_text_container);
+        inputLayout.setHint(R.string.batch_limit_custom_hint);
+        EditText field = view.findViewById(R.id.edit_text);
+        field.setInputType(EditorInfo.TYPE_CLASS_NUMBER);
+        int current = SettingManager.getBatchLimit();
+        if (current > 0) {
+            field.setText(String.valueOf(current));
+            field.setSelection(field.getText().length());
+        }
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.batch_limit_title)
+                .setView(view)
+                .setPositiveButton(R.string.ok, (d, w) -> {
+                    String raw = field.getText() != null ? field.getText().toString().trim() : "";
+                    if (raw.isEmpty()) {
+                        SettingManager.setBatchLimit(0);
+                    } else {
+                        try {
+                            int val = Integer.parseInt(raw);
+                            if (val >= 1 && val <= Settings.BATCH_LIMIT_MAX) {
+                                SettingManager.setBatchLimit(val);
+                            } else {
+                                ToastUtil.show(requireContext(), R.string.batch_limit_invalid);
                             }
                         } catch (NumberFormatException ignored) {
                             ToastUtil.show(requireContext(), R.string.error_invalid_number);
@@ -429,6 +500,12 @@ public class SettingFrag extends Fragment {
         delaySlider.setValue(delay);
         delayValueText.setText(String.format(Locale.getDefault(), "%.1fs", delay / 1000f));
         randomizeSwitch.setChecked(SettingManager.isRandomizeDelay());
+        int batchLimit = SettingManager.getBatchLimit();
+        if (batchLimit <= 0) {
+            batchLimitSummary.setText(R.string.batch_limit_summary_off);
+        } else {
+            batchLimitSummary.setText(getString(R.string.batch_limit_summary_on, batchLimit));
+        }
         smsRateText.setText(getString(R.string.currency_sms_rate, SettingManager.getSmsRate()));
 
         int defaultSubId = SettingManager.getDefaultSimSubId();

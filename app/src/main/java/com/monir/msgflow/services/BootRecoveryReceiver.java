@@ -41,6 +41,7 @@ public class BootRecoveryReceiver extends BroadcastReceiver {
                 if (result.hasRecoveries()) {
                     postRecoveryNotification(appCtx, result);
                 }
+                CampaignScheduleManager.rescheduleAllOnBoot(appCtx);
             } finally {
                 pendingResult.finish();
             }

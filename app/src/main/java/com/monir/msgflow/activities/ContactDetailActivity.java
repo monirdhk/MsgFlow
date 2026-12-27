@@ -99,11 +99,11 @@ public class ContactDetailActivity extends AppCompatActivity {
 
         DateFormat df = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT);
         StringBuilder sb = new StringBuilder();
-        appendField(sb, "Email", c.email);
-        appendField(sb, "Employee ID", c.employeeId);
-        appendField(sb, "Designation", c.designation);
-        appendField(sb, "Department", c.department);
-        appendField(sb, "Organization", c.organization);
+        appendField(sb, getString(R.string.var_label_email), c.email);
+        appendField(sb, getString(R.string.var_label_id), c.employeeId);
+        appendField(sb, getString(R.string.var_label_role), c.designation);
+        appendField(sb, getString(R.string.var_label_group), c.department);
+        appendField(sb, getString(R.string.var_label_organization), c.organization);
         appendField(sb, "Notes", c.notes);
         if (c.createdAt > 0) appendField(sb, "Created", df.format(new Date(c.createdAt)));
         if (c.updatedAt > 0) appendField(sb, "Updated", df.format(new Date(c.updatedAt)));

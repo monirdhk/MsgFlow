@@ -33,6 +33,7 @@ public final class SettingManager {
     private static final String KEY_DISCLAIMER_ACCEPTED = "disclaimer_accepted";
     private static final String KEY_THEME_MODE = "theme_mode";
     private static final String KEY_DEFAULT_SIM_SUB_ID = "default_sim_sub_id";
+    private static final String KEY_BATCH_LIMIT = "batch_limit";
 
     public static final int DARK_MODE_SYSTEM = AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;
     public static final int DARK_MODE_LIGHT = AppCompatDelegate.MODE_NIGHT_NO;
@@ -55,6 +56,7 @@ public final class SettingManager {
         if (!prefs.contains(KEY_DISCLAIMER_ACCEPTED)) editor.putBoolean(KEY_DISCLAIMER_ACCEPTED, Settings.DISCLAIMER_ACCEPTED_DEFAULT);
         if (!prefs.contains(KEY_THEME_MODE)) editor.putInt(KEY_THEME_MODE, DARK_MODE_SYSTEM);
         if (!prefs.contains(KEY_DEFAULT_SIM_SUB_ID)) editor.putInt(KEY_DEFAULT_SIM_SUB_ID, Settings.DEFAULT_SIM_SUB_ID_UNSET);
+        if (!prefs.contains(KEY_BATCH_LIMIT)) editor.putInt(KEY_BATCH_LIMIT, Settings.BATCH_LIMIT_DEFAULT);
         editor.apply();
     }
 
@@ -129,5 +131,14 @@ public final class SettingManager {
 
     public static void setDefaultSimSubId(int subscriptionId) {
         requirePrefs().edit().putInt(KEY_DEFAULT_SIM_SUB_ID, subscriptionId).apply();
+    }
+
+    public static int getBatchLimit() {
+        return requirePrefs().getInt(KEY_BATCH_LIMIT, Settings.BATCH_LIMIT_DEFAULT);
+    }
+
+    public static void setBatchLimit(int limit) {
+        int clamped = Math.max(0, Math.min(Settings.BATCH_LIMIT_MAX, limit));
+        requirePrefs().edit().putInt(KEY_BATCH_LIMIT, clamped).apply();
     }
 }
