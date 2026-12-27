@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Verify versionName matches tag
         run: |
@@ -29,7 +29,7 @@ jobs:
           fi
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           java-version: '17'
           distribution: 'temurin'
@@ -100,6 +100,7 @@ jobs:
               --key-pass "pass:$TMP_PASS" \
               --v2-signing-enabled true \
               --v3-signing-enabled true \
+              --v4-signing-enabled false \
               --out "release_artifacts/$BASE" \
               "$ALIGNED"
             "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "release_artifacts/$BASE"
@@ -133,13 +134,13 @@ jobs:
             echo "Standalone offline-first Smart SMS & Contact Management Android application (\`com.monir.msgflow\`, \`GPL-3.0-or-later\`)."
             echo ""
             echo "## Highlights"
-            echo "- **App Logo & Material 3 UI:** Custom sapphire-to-cyan logo across adaptive launcher icons (\`mdpi\`–\`xxxhdpi\`), Android 13+ monochrome themed icon, splash screen, Dashboard, Drawer Header, and About screen."
-            echo "- **Dashboard:** Live Room-backed statistics, 5 quick actions, and recent activity cards."
-            echo "- **Contacts & Custom Lists:** Offline CRUD preserving Bangladeshi leading zeros (\`013\`–\`019\`), duplicate detection, unlimited many-to-many lists, list merge, search, sorting, and CSV/XLSX export."
+            echo "- **App Logo, Material 3 UI & Bilingual Support:** Custom sapphire-to-cyan logo (\`mdpi\`–\`xxxhdpi\`), Android 13+ monochrome themed icon, splash screen, light/dark themes, and full **English & বাংলা (Bengali)** localization."
+            echo "- **Dashboard:** Live Room-backed statistics, active campaign banner, delivery success-rate progress, quick actions, and recent activity cards."
+            echo "- **Contacts & Custom Lists:** Offline CRUD preserving Bangladeshi leading zeros (\`013\`–\`019\`), zero-permission system **Phone Contact Picker** (\`ACTION_PICK\`, no \`READ_CONTACTS\`), duplicate detection, unlimited many-to-many lists, list merge, search, sorting, and CSV/XLSX export."
             echo "- **Excel / ODS / CSV Import & Export:** Up to 5,000 rows (50 MB), Bangla UTF-8 support, scientific-notation prevention, column mapping, preview & inline edit, never auto-sends after import."
-            echo "- **Campaigns & Single-SIM Sequential Sending:** 4 sources, Same (\`{var}\` / \`\${var}\`) & Individual modes, GSM-7/UCS-2 segment estimator, explicit SIM lock, sequential 1-by-1 queue, separate \`SMS_SENT\` vs \`SMS_DELIVERED\` tracking."
-            echo "- **Background Service & Recovery:** \`dataSync\` foreground service with Pause/Resume controls, live SIM watcher, API 34/35 \`onTimeout\`, selective \`FAILED\`-only retry, and crash/reboot recovery (\`SENDING → UNKNOWN\`, \`RUNNING → PAUSED\`, never auto-resends)."
-            echo "- **History, Reports & Backup:** \`All\`/\`Sent\`/\`Failed\`/\`Pending\`/\`Unknown\` filters, CSV & multi-sheet XLSX reports, Default SIM setting, light/dark theme, phone-redacted debug logs, and WAL-checkpointed SAF database backup/restore."
+            echo "- **Campaigns, Templates, Paste Numbers & Reminders:** 5 recipient sources (All Contacts, Contact List, Selected Contacts, **Paste Numbers**, and Excel Import), reusable **SMS Message Templates**, **Campaign Reuse**, **Offline Scheduled Reminders** (\`AlarmManager\`), Same (\`{var}\` / \`\${var}\`) & Individual modes, GSM-7/UCS-2 segment estimator, and explicit SIM lock."
+            echo "- **Single-SIM Sequential Sending & Recovery:** Strict 1-by-1 queue with configurable **Batch Limit**, separate \`SMS_SENT\` vs \`SMS_DELIVERED\` tracking, \`dataSync\` foreground service with Pause/Resume controls, live SIM watcher, API 34/35 \`onTimeout\`, selective \`FAILED\`-only retry, boot reminder rescheduling, and crash/reboot recovery (\`SENDING → UNKNOWN\`, \`RUNNING → PAUSED\`, never auto-resends)."
+            echo "- **History, Reports & Backup:** \`All\`/\`Sent\`/\`Failed\`/\`Pending\`/\`Unknown\` filters, CSV & multi-sheet XLSX reports, Default SIM setting, phone-redacted debug logs, and WAL-checkpointed SAF database backup/restore."
             echo "- **Zero \`INTERNET\` Permission:** Completely offline — verified in merged release manifest."
             echo ""
             echo "## Installation (Android 8.0 / API 26+)"
@@ -177,7 +178,7 @@ jobs:
 
       - name: Publish GitHub Release
         if: steps.check_release.outputs.exists != 'true'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           name: "MsgFlow ${{ github.ref_name }}"
           body_path: release_notes.md

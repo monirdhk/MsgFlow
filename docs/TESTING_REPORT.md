@@ -1,32 +1,34 @@
 # Testing Report — MsgFlow v1.0.0
 
-- **Test Command:** `./gradlew clean lintDebug testDebugUnitTest assembleDebug assembleRelease bundleRelease --no-daemon`
-- **Environment:** Linux headless VM, OpenJDK 21 (Java 17 bytecode target), Android SDK `compileSdk 35`, Robolectric `4.13` (`@Config(sdk = 34)`), Room in-memory & file-backed SQLite
-- **Automated Unit & Integration Result:** **44 tests, 0 failures, 0 errors (100% PASS)**
-- **Android Lint Result:** **0 errors, 212 warnings** (zero disabled lint checks)
-- **Release Vital Lint & Builds:** `lintVitalRelease`, `assembleDebug`, `assembleRelease`, `bundleRelease` all **PASS**
+- **Test Command:** `./gradlew lintDebug testDebugUnitTest assembleDebug --no-daemon` (CI) / `./gradlew testDebugUnitTest assembleRelease --no-daemon` (Release)
+- **Environment:** Linux headless VM, OpenJDK 17 (CI) / OpenJDK 21 (local, Java 17 bytecode target), Android SDK `compileSdk 35`, Robolectric `4.13` (`@Config(sdk = 34)`), Room in-memory & file-backed SQLite
+- **Automated Unit & Integration Result:** **49 tests, 0 failures, 0 errors (100% PASS)** across 14 test classes
+- **Android Lint Result:** **0 errors** (zero disabled lint checks)
+- **Release Vital Lint & Builds:** `lintVitalRelease`, `assembleDebug`, and `assembleRelease` all **PASS**
 - **Merged Manifest Security Check:** Zero `android.permission.INTERNET` in both debug and release manifests
-- **Output Sizes:** Debug APK `15.82 MB`, Release APK `12.99 MB`, Release AAB `12.40 MB`
+- **GitHub Release Artifact:** Signed universal Release APK `MsgFlow-1.0.0-universal-release.apk` (`13.36 MB`)
 
 ---
 
-## Executed Test Suite Breakdown (44 / 44 PASS)
+## Executed Test Suite Breakdown (49 / 49 PASS)
 
 | Test Class | Tests | Status |
 |---|---:|---|
 | `com.monir.msgflow.data.HistoryAndReportTest` | 2 | PASS |
 | `com.monir.msgflow.data.SpreadsheetImportExportTest` | 5 | PASS |
+| `com.monir.msgflow.data.TemplateManagerTest` | 2 | PASS |
 | `com.monir.msgflow.db.ContactDaoTest` | 3 | PASS |
 | `com.monir.msgflow.db.ContactListDaoTest` | 3 | PASS |
 | `com.monir.msgflow.db.SmsQueueDaoTest` | 3 | PASS |
 | `com.monir.msgflow.services.CampaignRecoveryTest` | 2 | PASS |
 | `com.monir.msgflow.services.SmsComprehensiveTest` | 7 | PASS |
-| `com.monir.msgflow.services.SmsQueueEngineTest` | 4 | PASS |
+| `com.monir.msgflow.services.SmsQueueEngineTest` | 5 | PASS |
+| `com.monir.msgflow.util.NumberPasteParserTest` | 2 | PASS |
 | `com.monir.msgflow.util.PhoneNumberUtilsTest` | 6 | PASS |
 | `com.monir.msgflow.util.SmsSegmentCalculatorTest` | 2 | PASS |
 | `com.monir.msgflow.util.TextParserExtendedTest` | 2 | PASS |
 | `com.monir.msgflow.util.TextParserTest` | 5 | PASS |
-| **TOTAL** | **44** | **0 failures, 0 errors** |
+| **TOTAL** | **49** | **0 failures, 0 errors** |
 
 ---
 

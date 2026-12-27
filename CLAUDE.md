@@ -26,17 +26,18 @@ Guidance for AI coding agents working in the **MsgFlow** repository (`com.monir.
 ### Package: `com.monir.msgflow`
 
 - **`db/`**: Room database (`msgflow.db`, WAL mode, version 1) with 6 entities (`ContactEntity`, `ContactListEntity`, `ContactListMemberEntity`, `CampaignEntity`, `SmsQueueEntity`, `SmsHistoryEntity`), 5 DAOs, `DatabaseMigrations` (explicit, non-destructive), and `DatabaseBackupManager` (WAL-checkpointed SAF backup/restore).
-- **`data/`**: `ContactRepository`, `CampaignRepository`, `SpreadsheetImportAnalyzer`, `ImportSessionHolder`, `CampaignDraftHolder`, `SettingManager`, `Settings`, `DataCleaner`.
+- **`data/`**: `ContactRepository`, `CampaignRepository`, `SpreadsheetImportAnalyzer`, `ImportSessionHolder`, `CampaignDraftHolder`, `TemplateManager`, `SettingManager` (including `batchLimit`), `Settings`, `DataCleaner`.
 - **`services/`**:
   - `SimManager`: safe active SIM subscription discovery & permission checks (never crashes/exits on denied permissions or missing SIM).
   - `SmsDispatcher`: `SmsTransport` abstraction + `AndroidSmsTransport` with multipart `ACTION_SMS_SENT` and `ACTION_SMS_DELIVERED` PendingIntents.
   - `SmsStatusReceiver`: tracks multipart sent & delivery parts separately using session-token validation (`handleBroadcast(intent, resultCode)` extracted for unit tests).
-  - `SmsQueueEngine`: pure sequential 1-by-1 queue processor (`PENDING → SENDING → submit → wait SMS_SENT → DB/History → delay → next`). Locked to one SIM; pauses on SIM loss; callback timeout marks `UNKNOWN`.
+  - `SmsQueueEngine`: pure sequential 1-by-1 queue processor (`PENDING → SENDING → submit → wait SMS_SENT → DB/History → delay → next`) with configurable `batchLimit`. Locked to one SIM; pauses on SIM loss; callback timeout marks `UNKNOWN`.
   - `CampaignSendingService`: `dataSync` foreground service with Pause/Resume notification actions, live `SubscriptionManager.OnSubscriptionsChangedListener`, and API 34/35 `onTimeout`.
-  - `CampaignRecoveryManager` & `BootRecoveryReceiver`: on startup/reboot/package replace, marks interrupted `SENDING` rows as `UNKNOWN` and pauses `RUNNING` campaigns — **never** auto-resends.
+  - `CampaignScheduleManager` & `CampaignReminderReceiver`: offline `AlarmManager` campaign reminder notifications rescheduled after reboot.
+  - `CampaignRecoveryManager` & `BootRecoveryReceiver`: on startup/reboot/package replace, marks interrupted `SENDING` rows as `UNKNOWN`, pauses `RUNNING` campaigns — **never** auto-resends — and reschedules pending reminders.
 - **`fragments/`**: `DashboardFragment`, `ContactsFragment`, `CampaignsFragment`, `ExcelImportFragment`, `SmsHistoryFragment`, `SettingFrag`.
 - **`activities/`**: `MainActivity` (Drawer + 5-tab BottomNav + SplashScreen), `ContactEditActivity`, `ContactDetailActivity`, `ContactListDetailActivity`, `ImportPreviewActivity`, `CampaignCreateActivity`, `CampaignPreviewActivity`, `CampaignDetailActivity`, `CampaignReportActivity`, `AboutActivity`, `MarkdownActivity`.
-- **`util/`**: `PhoneNumberUtils` (Bangla digits, BD leading-zero preservation, scientific-notation guard), `SpreadsheetReader` + `PoiSpreadsheetParser` + `OdsSpreadsheetParser` + `CsvSpreadsheetParser` + `SpreadsheetExporter`, `SmsSegmentCalculator` (GSM-7 & UCS-2), `TextParser` (`{var}` + `${var}`), `FileUtil`, `LocaleUtils`, `MarkwonFactory`, `ToastUtil`.
+- **`util/`**: `PhoneNumberUtils` (Bangla digits, BD leading-zero preservation, scientific-notation guard), `NumberPasteParser` (newline/comma/`Name, Number` parser with deduplication), `PhoneContactPicker` (single-contact `ACTION_PICK` without `READ_CONTACTS`), `SpreadsheetReader` + `PoiSpreadsheetParser` + `OdsSpreadsheetParser` + `CsvSpreadsheetParser` + `SpreadsheetExporter`, `SmsSegmentCalculator` (GSM-7 & UCS-2), `TextParser` (`{var}` + `${var}`), `FileUtil`, `LocaleUtils` (English + Bengali `values-bn/strings.xml`), `MarkwonFactory`, `ToastUtil`.
 
 ## Key Safety & Compliance Rules
 

@@ -15,6 +15,7 @@ An offline-first **Smart SMS & Contact Management** Android application built wi
 ![Material 3](https://img.shields.io/badge/UI-Material%203-1565C0?logo=materialdesign&logoColor=white)
 ![Room DB](https://img.shields.io/badge/Database-Room%20SQLite-006874)
 ![Offline Only](https://img.shields.io/badge/Network-Zero%20INTERNET-1B7F3A)
+![Languages](https://img.shields.io/badge/Languages-English%20%7C%20%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE-006874)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
 
 [Download](#download--install) · [Features](#features) · [Architecture](#architecture) · [Sample Formats](#sample-spreadsheet-formats) · [Build & Test](#build-lint--test) · [Documentation](#documentation) · [License](#license)
@@ -40,13 +41,13 @@ An offline-first **Smart SMS & Contact Management** Android application built wi
 
 | Section | Capabilities |
 |---|---|
-| **Dashboard** | Live Room-backed statistics (Total Contacts, Contact Lists, Campaigns, SMS Sent, Pending, Failed), 5 quick actions, and recent activity cards (recent campaigns, recent SMS, latest contact list, recent failures). |
-| **Contacts & Custom Lists** | Offline CRUD storing phone numbers as **strings** (preserving Bangladeshi leading zeros such as `013`–`019`), duplicate detection (skip / update / manual review), unlimited many-to-many lists, duplicate-free list merging, search, alphabetical sorting, and CSV/XLSX export. |
+| **Dashboard** | Live Room-backed statistics (Total Contacts, Contact Lists, Campaigns, SMS Sent, Pending, Failed), active campaign banner, delivery success-rate indicator, 5 quick actions (including Phone Contact Picker), and recent activity cards (recent campaigns, recent SMS, latest contact list, recent failures). |
+| **Contacts & Custom Lists** | Offline CRUD storing phone numbers as **strings** (preserving Bangladeshi leading zeros such as `013`–`019`), single-contact import via Android system **Phone Contact Picker (`ACTION_PICK`)** without `READ_CONTACTS`, duplicate detection (skip / update / manual review), unlimited many-to-many lists, duplicate-free list merging, search, alphabetical sorting, and CSV/XLSX export. |
 | **Excel / ODS / CSV Import & Export** | Parses `.xls`, `.xlsx`, `.ods`, and `.csv` up to **5,000 rows** (50 MB), Bangla UTF-8 text, scientific-notation prevention via `NumberToTextConverter`, auto/manual column mapping, preview & inline editing, and UTF-8 BOM CSV / `@`-formatted XLSX exports. Never auto-sends after import. |
-| **Campaign Management** | Create campaigns from **All Contacts**, a **Contact List**, **Selected Contacts**, or **Excel Import**. Supports **Same Message** (`{var}` and `${var}` templates) and **Individual Message** modes, GSM-7 / Bangla UCS-2 segment estimator, explicit SIM selection, and confirmation preview. |
-| **Single-SIM Sequential Sending** | Persistent `sms_queue` processes **one SMS at a time**, waiting for all multipart `SMS_SENT` callbacks before advancing. Tracks `SMS_DELIVERED` separately so `SENT` is never misrepresented as confirmed delivery. Locked strictly to one SIM (auto-pauses if SIM becomes unavailable; never silently switches SIMs). |
-| **Controls, Background & Recovery** | `CampaignSendingService` (`dataSync` foreground service with Pause/Resume notification actions, live `SubscriptionManager` watcher, and API 34/35 `onTimeout`), selective `FAILED`-only retry, Cancel preserving history, and crash/reboot recovery (`SENDING → UNKNOWN`, `RUNNING → PAUSED`; never auto-resends). |
-| **SMS History, Reports & Backup** | `All` / `Sent` / `Failed` / `Pending` / `Unknown` filters (via `UNION ALL` live queue view), search by name/mobile/campaign, Campaign Reports (CSV & multi-sheet XLSX), Default SIM setting, Light/Dark theme, Open Source Licenses viewer, phone-number redaction in exported debug logs, and WAL-checkpointed SAF database backup/restore. |
+| **Campaign Management** | Create campaigns from **5 sources**: **All Contacts**, a **Contact List**, **Selected Contacts**, **Paste Numbers** (newline/comma/`Name, Number`, Bangla digits, deduplication), or **Excel Import**. Includes reusable **SMS Templates**, **Campaign Reuse**, **Offline Scheduled Reminders** (`AlarmManager`), **Same Message** (`{var}` and `${var}` templates) and **Individual Message** modes, GSM-7 / Bangla UCS-2 segment estimator, explicit SIM selection, and confirmation preview. |
+| **Single-SIM Sequential Sending** | Persistent `sms_queue` processes **one SMS at a time** with configurable **Batch Limit** (auto-pause after `N` messages per run), waiting for all multipart `SMS_SENT` callbacks before advancing. Tracks `SMS_DELIVERED` separately so `SENT` is never misrepresented as confirmed delivery. Locked strictly to one SIM (auto-pauses if SIM becomes unavailable; never silently switches SIMs). |
+| **Controls, Background & Recovery** | `CampaignSendingService` (`dataSync` foreground service with Pause/Resume notification actions, live `SubscriptionManager` watcher, and API 34/35 `onTimeout`), boot rescheduling of pending reminders (`CampaignScheduleManager`), selective `FAILED`-only retry, Cancel preserving history, and crash/reboot recovery (`SENDING → UNKNOWN`, `RUNNING → PAUSED`; never auto-resends). |
+| **SMS History, Reports, Localization & Backup** | Full **English & Bengali (`বাংলা`)** in-app language switcher, `All` / `Sent` / `Failed` / `Pending` / `Unknown` filters (via `UNION ALL` live queue view), search by name/mobile/campaign, Campaign Reports (CSV & multi-sheet XLSX), Default SIM setting, Light/Dark theme, Open Source Licenses viewer, phone-number redaction in exported debug logs, and WAL-checkpointed SAF database backup/restore. |
 
 ---
 
@@ -76,12 +77,12 @@ MsgFlow/
 │   ├── src/main/java/com/monir/msgflow/
 │   │   ├── activities/    # Main, Contact/List, ImportPreview, Campaign Create/Preview/Detail/Report, About, Markdown
 │   │   ├── adapters/      # Contact, ContactList, Campaign, SmsQueue, SmsHistory
-│   │   ├── data/          # Repositories, Session/Draft holders, SettingManager, SpreadsheetImportAnalyzer
+│   │   ├── data/          # Repositories, TemplateManager, Session/Draft holders, SettingManager, SpreadsheetImportAnalyzer
 │   │   ├── db/            # AppDatabase, DatabaseMigrations, DatabaseBackupManager, 6 entities, 5 DAOs
 │   │   ├── fragments/     # Dashboard, Contacts, Campaigns, ExcelImport, SmsHistory, Settings
-│   │   ├── services/      # SimManager, SmsDispatcher, SmsStatusReceiver, SmsQueueEngine, CampaignSendingService, Recovery
-│   │   └── util/          # PhoneNumberUtils, SmsSegmentCalculator, Spreadsheet parsers/exporter, TextParser
-│   └── src/test/java/com/monir/msgflow/   # 44 JUnit + Robolectric (SDK 34) unit & integration tests
+│   │   ├── services/      # SimManager, SmsDispatcher, SmsStatusReceiver, SmsQueueEngine, SendingService, Reminders, Recovery
+│   │   └── util/          # PhoneNumberUtils, NumberPasteParser, PhoneContactPicker, SegmentCalc, Spreadsheet, TextParser
+│   └── src/test/java/com/monir/msgflow/   # 49 JUnit + Robolectric (SDK 34) unit & integration tests (14 test classes)
 ├── docs/                  # Architecture, schema, testing, Play policy, compliance, limitations, release guide
 ├── sample-templates/      # Ready-to-test UTF-8 CSV contact & campaign templates
 ├── .github/               # CI/CD workflows & Issue/PR templates
@@ -134,8 +135,9 @@ Prerequisites: **JDK 17+**, **Android SDK (`compileSdk 35`, `minSdk 26`)**.
 # Build Debug APK
 ./gradlew assembleDebug --no-daemon
 
-# Build Release APK & App Bundle (signed when keystore.properties is present)
-./gradlew assembleRelease bundleRelease --no-daemon
+# Build Release APK (signed when keystore.properties is present)
+./gradlew assembleRelease --no-daemon
+# (Optional) Build Android App Bundle locally if needed: ./gradlew bundleRelease --no-daemon
 ```
 
 See [`docs/BUILD_AND_RELEASE.md`](docs/BUILD_AND_RELEASE.md) for signing setup via `keystore.properties` and pre-distribution checks.

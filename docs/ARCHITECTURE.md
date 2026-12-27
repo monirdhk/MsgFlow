@@ -25,12 +25,12 @@
 | Package | Responsibility |
 |---|---|
 | `db/` | `AppDatabase`, `DatabaseMigrations`, `DatabaseBackupManager`, 6 entities (`ContactEntity`, `ContactListEntity`, `ContactListMemberEntity`, `CampaignEntity`, `SmsQueueEntity`, `SmsHistoryEntity`), 5 DAOs |
-| `data/` | `ContactRepository`, `CampaignRepository`, `SpreadsheetImportAnalyzer`, `ImportSessionHolder`, `CampaignDraftHolder`, `SettingManager`, `Settings`, `DataCleaner`, `CsvSpreadsheetParser` |
-| `services/` | `SimManager`, `SmsDispatcher`, `SmsStatusReceiver`, `SmsQueueEngine`, `CampaignSendingService`, `CampaignRecoveryManager`, `BootRecoveryReceiver` |
+| `data/` | `ContactRepository`, `CampaignRepository`, `SpreadsheetImportAnalyzer`, `ImportSessionHolder`, `CampaignDraftHolder`, `TemplateManager`, `SettingManager` (including `batchLimit`), `Settings`, `DataCleaner`, `CsvSpreadsheetParser` |
+| `services/` | `SimManager`, `SmsDispatcher`, `SmsStatusReceiver`, `SmsQueueEngine` (with configurable `batchLimit`), `CampaignSendingService`, `CampaignScheduleManager`, `CampaignReminderReceiver`, `CampaignRecoveryManager`, `BootRecoveryReceiver` |
 | `fragments/` | `DashboardFragment`, `ContactsFragment`, `CampaignsFragment`, `ExcelImportFragment`, `SmsHistoryFragment`, `SettingFrag` |
 | `activities/` | `MainActivity`, `ContactEditActivity`, `ContactDetailActivity`, `ContactListDetailActivity`, `ImportPreviewActivity`, `CampaignCreateActivity`, `CampaignPreviewActivity`, `CampaignDetailActivity`, `CampaignReportActivity`, `AboutActivity`, `MarkdownActivity` |
 | `adapters/` | RecyclerView adapters for contacts, lists, campaigns, queue items, and SMS history |
-| `util/` | `PhoneNumberUtils`, `SmsSegmentCalculator`, `SpreadsheetReader`, `SpreadsheetParser`, `PoiSpreadsheetParser`, `OdsSpreadsheetParser`, `SpreadsheetExporter`, `TextParser`, `FileUtil`, `LocaleUtils`, `MarkwonFactory`, `ToastUtil`, `AppExecutors` |
+| `util/` | `PhoneNumberUtils`, `NumberPasteParser`, `PhoneContactPicker`, `SmsSegmentCalculator`, `SpreadsheetReader`, `SpreadsheetParser`, `PoiSpreadsheetParser`, `OdsSpreadsheetParser`, `SpreadsheetExporter`, `TextParser`, `FileUtil`, `LocaleUtils` (English & Bengali `values-bn`), `MarkwonFactory`, `ToastUtil`, `AppExecutors` |
 | `exception/` | `DataLoadFailed` |
 
 ---
