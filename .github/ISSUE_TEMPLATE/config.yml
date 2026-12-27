@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Known Limitations
+    url: https://github.com/monirdhk/MsgFlow/blob/main/docs/KNOWN_LIMITATIONS.md
+    about: Check documented carrier limits, Android 15 FGS timeout, and signing notes before filing an issue.
+  - name: Security & Privacy Policy
+    url: https://github.com/monirdhk/MsgFlow/blob/main/SECURITY.md
+    about: Review offline-first guarantees and how to report security/privacy vulnerabilities responsibly.

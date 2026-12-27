@@ -1,0 +1,8 @@
+MsgFlow is an open-source offline SMS and contact management application. Before using this app, please read and accept the following terms:
+
+1. **Native Telephony Only**: Messages are submitted directly through your device's selected SIM card via Android's native `SmsManager`. No third-party SMS gateway or cloud relay is used.
+2. **Permission & Lawful Basis**: You must only send SMS messages to recipients for whom you have appropriate permission or another lawful basis. This app is intended for personal and internal communications, not unsolicited bulk advertising or spam.
+3. **Carrier Limits & Billing**: Mobile operators enforce sending rate limits, content filters, and billing charges. MsgFlow cannot bypass carrier restrictions, and you are responsible for carrier charges and compliance with applicable laws.
+4. **Submission vs. Delivery**: A `SENT` status means Android's telephony service accepted the submission—not necessarily that the recipient received the message. Delivery confirmation is shown separately only when supported by your carrier.
+5. **Uncertain Outcomes**: If a message is interrupted by process termination, reboot, or callback timeout, MsgFlow marks it `UNKNOWN` and will **never** automatically resend it. Review `UNKNOWN` items manually before deciding on any follow-up.
+6. **License**: MsgFlow is distributed under the GNU General Public License v3.0 (`GPL-3.0-or-later`) without warranty of any kind.

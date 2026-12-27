@@ -1,0 +1,6 @@
+Name,Mobile,Employee ID,Designation,Department,Organization,Email,Notes
+Rahim Ahmed,01300000001,1001,Accountant,Finance,Demo Org,rahim@example.com,Sample contact (leading zero preserved)
+Karim Hossain,01400000002,1002,HR Officer,Human Resources,Demo Org,karim@example.com,Sample contact
+সালমা আক্তার,01700000003,1003,Manager,Operations,Demo Org,salma@example.com,Bangla UTF-8 sample
+Nadia Rahman,01800000004,1004,Analyst,IT,Demo Org,nadia@example.com,Sample contact
+Tariq Islam,01900000005,1005,Coordinator,Admin,Demo Org,tariq@example.com,Sample contact

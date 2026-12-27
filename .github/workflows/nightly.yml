@@ -1,0 +1,70 @@
+name: Nightly Build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build Nightly Artifacts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: gradle
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Test & Build Debug/Release APKs
+        run: ./gradlew testDebugUnitTest assembleDebug assembleRelease --no-daemon
+
+      - name: Check signing secrets
+        id: check_signing
+        env:
+          HAS_KEYSTORE: ${{ secrets.KEYSTORE != '' }}
+        run: echo "signed=$HAS_KEYSTORE" >> "$GITHUB_OUTPUT"
+
+      - name: Sign Release APK (if keystore configured)
+        if: steps.check_signing.outputs.signed == 'true'
+        uses: r0adkll/sign-android-release@v1
+        with:
+          releaseDirectory: app/build/outputs/apk/release
+          signingKeyBase64: ${{ secrets.KEYSTORE }}
+          alias: ${{ secrets.KEY_ALIAS }}
+          keyStorePassword: ${{ secrets.KEYSTORE_PASSWORD }}
+          keyPassword: ${{ secrets.KEY_PASSWORD }}
+        env:
+          BUILD_TOOLS_VERSION: "35.0.0"
+
+      - name: Prepare Nightly Artifacts
+        run: |
+          mkdir -p nightly_artifacts
+          if find app/build/outputs/apk/release -name "MsgFlow-*-signed.apk" | grep -q .; then
+            find app/build/outputs/apk/release -name "MsgFlow-*-signed.apk" | while read -r apk; do
+              NAME=$(basename "$apk" | sed 's/-signed//')
+              cp "$apk" "nightly_artifacts/${NAME%.apk}-nightly.apk"
+            done
+          else
+            find app/build/outputs/apk/release -name "MsgFlow-*.apk" | while read -r apk; do
+              NAME=$(basename "$apk")
+              cp "$apk" "nightly_artifacts/${NAME%.apk}-nightly-unsigned.apk"
+            done
+          fi
+          find app/build/outputs/apk/debug -name "MsgFlow-*.apk" -exec cp {} nightly_artifacts/ \;
+          ls -lh nightly_artifacts/
+
+      - name: Upload Nightly Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: msgflow-nightly-apks
+          path: nightly_artifacts/*.apk
+          retention-days: 14

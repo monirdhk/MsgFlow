@@ -1,0 +1,192 @@
+name: Android Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build & Publish Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify versionName matches tag
+        run: |
+          VERSION_NAME=$(grep 'versionName' app/build.gradle | head -1 | sed 's/.*versionName "\(.*\)"/\1/')
+          TAG_NAME="${GITHUB_REF#refs/tags/}"
+          TAG_VERSION="${TAG_NAME#v}"
+          echo "build.gradle versionName: $VERSION_NAME"
+          echo "Tag version: $TAG_VERSION"
+          if [ "$VERSION_NAME" != "$TAG_VERSION" ]; then
+            echo "::error::Version mismatch! build.gradle has '$VERSION_NAME' but tag is '$TAG_VERSION'"
+            exit 1
+          fi
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: gradle
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Run Unit Tests & Build Release APK + AAB
+        run: ./gradlew testDebugUnitTest assembleRelease bundleRelease --no-daemon
+
+      - name: Verify zero INTERNET permission in merged release manifest
+        run: |
+          MANIFEST="app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml"
+          if grep -q "android.permission.INTERNET" "$MANIFEST"; then
+            echo "::error::Unexpected android.permission.INTERNET found in merged release manifest!"
+            exit 1
+          fi
+          echo "Verified: zero INTERNET permission in merged release manifest."
+
+      - name: Check signing secrets
+        id: check_signing
+        env:
+          HAS_KEYSTORE: ${{ secrets.KEYSTORE != '' }}
+        run: echo "signed=$HAS_KEYSTORE" >> "$GITHUB_OUTPUT"
+
+      - name: Sign Release APK (configured keystore)
+        if: steps.check_signing.outputs.signed == 'true'
+        uses: r0adkll/sign-android-release@v1
+        with:
+          releaseDirectory: app/build/outputs/apk/release
+          signingKeyBase64: ${{ secrets.KEYSTORE }}
+          alias: ${{ secrets.KEY_ALIAS }}
+          keyStorePassword: ${{ secrets.KEYSTORE_PASSWORD }}
+          keyPassword: ${{ secrets.KEY_PASSWORD }}
+        env:
+          BUILD_TOOLS_VERSION: "35.0.0"
+
+      - name: Sign Release APK (ephemeral temporary key fallback)
+        if: steps.check_signing.outputs.signed != 'true'
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          BUILD_TOOLS=$(ls -d "$SDK_ROOT/build-tools/"* | sort -V | tail -n 1)
+          echo "Using build-tools: $BUILD_TOOLS"
+
+          TMP_KS="/tmp/msgflow-ephemeral.jks"
+          TMP_PASS="MsgFlowTemp2026!"
+          rm -f "$TMP_KS"
+          keytool -genkeypair -noprompt \
+            -keystore "$TMP_KS" \
+            -storetype PKCS12 \
+            -alias msgflow \
+            -keyalg RSA -keysize 2048 -validity 3650 \
+            -dname "CN=MsgFlow, OU=Mobile, O=MsgFlow, L=Dhaka, S=Dhaka, C=BD" \
+            -storepass "$TMP_PASS" \
+            -keypass "$TMP_PASS"
+
+          mkdir -p release_artifacts
+          for apk in app/build/outputs/apk/release/MsgFlow-*.apk; do
+            BASE=$(basename "$apk")
+            ALIGNED="/tmp/aligned-${BASE}"
+            "$BUILD_TOOLS/zipalign" -p -f 4 "$apk" "$ALIGNED"
+            "$BUILD_TOOLS/apksigner" sign \
+              --ks "$TMP_KS" \
+              --ks-key-alias msgflow \
+              --ks-pass "pass:$TMP_PASS" \
+              --key-pass "pass:$TMP_PASS" \
+              --v2-signing-enabled true \
+              --v3-signing-enabled true \
+              --out "release_artifacts/$BASE" \
+              "$ALIGNED"
+            "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "release_artifacts/$BASE"
+            rm -f "$ALIGNED"
+          done
+          rm -f "$TMP_KS"
+
+      - name: Prepare Release Artifacts
+        run: |
+          set -euo pipefail
+          mkdir -p release_artifacts
+          VERSION_NAME=$(grep 'versionName' app/build.gradle | head -1 | sed 's/.*versionName "\(.*\)"/\1/')
+          if find app/build/outputs/apk/release -name "MsgFlow-*-signed.apk" | grep -q .; then
+            find app/build/outputs/apk/release -name "MsgFlow-*-signed.apk" | while read -r apk; do
+              NEW_NAME=$(basename "$apk" | sed 's/-signed//')
+              cp "$apk" "release_artifacts/$NEW_NAME"
+            done
+          fi
+          if [ -f app/build/outputs/bundle/release/app-release.aab ]; then
+            cp app/build/outputs/bundle/release/app-release.aab "release_artifacts/MsgFlow-${VERSION_NAME}-release.aab"
+          fi
+          ls -lh release_artifacts/
+
+      - name: Generate Release Notes
+        env:
+          PERM_SIGNED: ${{ steps.check_signing.outputs.signed }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          {
+            echo "# MsgFlow ${TAG_NAME}"
+            echo ""
+            echo "**Import. Organize. Send.**"
+            echo ""
+            echo "Standalone offline-first Smart SMS & Contact Management Android application (\`com.monir.msgflow\`, \`GPL-3.0-or-later\`)."
+            echo ""
+            echo "## Highlights"
+            echo "- **App Logo & Material 3 UI:** Custom sapphire-to-cyan logo across adaptive launcher icons (\`mdpi\`–\`xxxhdpi\`), Android 13+ monochrome themed icon, splash screen, Dashboard, Drawer Header, and About screen."
+            echo "- **Dashboard:** Live Room-backed statistics, 5 quick actions, and recent activity cards."
+            echo "- **Contacts & Custom Lists:** Offline CRUD preserving Bangladeshi leading zeros (\`013\`–\`019\`), duplicate detection, unlimited many-to-many lists, list merge, search, sorting, and CSV/XLSX export."
+            echo "- **Excel / ODS / CSV Import & Export:** Up to 5,000 rows (50 MB), Bangla UTF-8 support, scientific-notation prevention, column mapping, preview & inline edit, never auto-sends after import."
+            echo "- **Campaigns & Single-SIM Sequential Sending:** 4 sources, Same (\`{var}\` / \`\${var}\`) & Individual modes, GSM-7/UCS-2 segment estimator, explicit SIM lock, sequential 1-by-1 queue, separate \`SMS_SENT\` vs \`SMS_DELIVERED\` tracking."
+            echo "- **Background Service & Recovery:** \`dataSync\` foreground service with Pause/Resume controls, live SIM watcher, API 34/35 \`onTimeout\`, selective \`FAILED\`-only retry, and crash/reboot recovery (\`SENDING → UNKNOWN\`, \`RUNNING → PAUSED\`, never auto-resends)."
+            echo "- **History, Reports & Backup:** \`All\`/\`Sent\`/\`Failed\`/\`Pending\`/\`Unknown\` filters, CSV & multi-sheet XLSX reports, Default SIM setting, light/dark theme, phone-redacted debug logs, and WAL-checkpointed SAF database backup/restore."
+            echo "- **Zero \`INTERNET\` Permission:** Completely offline — verified in merged release manifest."
+            echo ""
+            echo "## Installation (Android 8.0 / API 26+)"
+            echo "1. Download the \`MsgFlow-*.apk\` asset below on your Android device."
+            echo "2. Open it and allow installation from unknown apps if prompted."
+            echo "3. Grant SMS, Phone, and Notification permissions only when starting a campaign."
+            echo ""
+            if [ "$PERM_SIGNED" != "true" ]; then
+              echo "> [!NOTE]"
+              echo "> **Signing Notice:** This APK is aligned (\`zipalign\`) and signed (APK Signature Scheme v2 & v3) with a **temporary ephemeral key** generated during this CI run so you can install it directly on Android now. If a future release is signed with a different personal keystore, back up your database (**Settings → Backup Database**) and uninstall this build before installing the new one."
+              echo ""
+            fi
+            echo "## Artifacts & SHA-256 Checksums"
+            echo '```text'
+            (cd release_artifacts && sha256sum *)
+            echo '```'
+            echo ""
+            echo "## License"
+            echo "Copyright (C) 2026 Monir Hossain / MsgFlow contributors. Licensed under **GNU General Public License v3.0 or later (\`GPL-3.0-or-later\`)**."
+          } > release_notes.md
+          cat release_notes.md
+
+      - name: Check if GitHub Release already exists
+        id: check_release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG_NAME="${GITHUB_REF#refs/tags/}"
+          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Release $TAG_NAME already exists; skipping auto-publish."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish GitHub Release
+        if: steps.check_release.outputs.exists != 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "MsgFlow ${{ github.ref_name }}"
+          body_path: release_notes.md
+          files: release_artifacts/*
+          prerelease: false
+          make_latest: "true"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (C) 2026 Monir Hossain / MsgFlow contributors
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  -->
+<resources>
+    <!-- MsgFlow Brand Blue Material 3 Light Palette -->
+    <color name="md_theme_primary">#1565C0</color>
+    <color name="md_theme_onPrimary">#FFFFFF</color>
+    <color name="md_theme_primaryContainer">#D6E3FF</color>
+    <color name="md_theme_onPrimaryContainer">#001B3E</color>
+    <color name="md_theme_secondary">#555F71</color>
+    <color name="md_theme_onSecondary">#FFFFFF</color>
+    <color name="md_theme_secondaryContainer">#D9E3F8</color>
+    <color name="md_theme_onSecondaryContainer">#121C2B</color>
+    <color name="md_theme_tertiary">#006874</color>
+    <color name="md_theme_onTertiary">#FFFFFF</color>
+    <color name="md_theme_tertiaryContainer">#9EEFFD</color>
+    <color name="md_theme_onTertiaryContainer">#001F24</color>
+    <color name="md_theme_error">#BA1A1A</color>
+    <color name="md_theme_onError">#FFFFFF</color>
+    <color name="md_theme_errorContainer">#FFDAD6</color>
+    <color name="md_theme_onErrorContainer">#410002</color>
+    <color name="md_theme_background">#F8F9FF</color>
+    <color name="md_theme_onBackground">#191C20</color>
+    <color name="md_theme_surface">#F8F9FF</color>
+    <color name="md_theme_onSurface">#191C20</color>
+    <color name="md_theme_surfaceVariant">#E0E2EC</color>
+    <color name="md_theme_onSurfaceVariant">#44474E</color>
+    <color name="md_theme_outline">#74777F</color>
+    <color name="md_theme_outlineVariant">#C4C6D0</color>
+    <color name="md_theme_scrim">#000000</color>
+    <color name="md_theme_inverseSurface">#2E3036</color>
+    <color name="md_theme_inverseOnSurface">#F0F0F7</color>
+    <color name="md_theme_inversePrimary">#A9C7FF</color>
+    <color name="md_theme_primaryFixed">#D6E3FF</color>
+    <color name="md_theme_onPrimaryFixed">#001B3E</color>
+    <color name="md_theme_primaryFixedDim">#A9C7FF</color>
+    <color name="md_theme_onPrimaryFixedVariant">#00468C</color>
+    <color name="md_theme_secondaryFixed">#D9E3F8</color>
+    <color name="md_theme_onSecondaryFixed">#121C2B</color>
+    <color name="md_theme_secondaryFixedDim">#BDC7DC</color>
+    <color name="md_theme_onSecondaryFixedVariant">#3D4758</color>
+    <color name="md_theme_tertiaryFixed">#9EEFFD</color>
+    <color name="md_theme_onTertiaryFixed">#001F24</color>
+    <color name="md_theme_tertiaryFixedDim">#82D3E0</color>
+    <color name="md_theme_onTertiaryFixedVariant">#004F58</color>
+    <color name="md_theme_surfaceDim">#D9D9E0</color>
+    <color name="md_theme_surfaceBright">#F8F9FF</color>
+    <color name="md_theme_surfaceContainerLowest">#FFFFFF</color>
+    <color name="md_theme_surfaceContainerLow">#F2F3FA</color>
+    <color name="md_theme_surfaceContainer">#ECEDF4</color>
+    <color name="md_theme_surfaceContainerHigh">#E7E8EE</color>
+    <color name="md_theme_surfaceContainerHighest">#E1E2E9</color>
+
+    <!-- Semantic status colors -->
+    <color name="status_success">#1B7F3A</color>
+    <color name="status_success_container">#D5F5DE</color>
+    <color name="status_warning">#9A6700</color>
+    <color name="status_warning_container">#FFF0C2</color>
+    <color name="status_error">#BA1A1A</color>
+    <color name="status_error_container">#FFDAD6</color>
+    <color name="status_info">#1565C0</color>
+    <color name="status_info_container">#D6E3FF</color>
+    <color name="status_neutral">#555F71</color>
+    <color name="status_neutral_container">#E7E8EE</color>
+
+    <!-- Splash screen -->
+    <color name="splash_background">#1565C0</color>
+</resources>

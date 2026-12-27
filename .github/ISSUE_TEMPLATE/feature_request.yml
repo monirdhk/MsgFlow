@@ -1,0 +1,27 @@
+name: Feature Request
+description: Suggest an offline-friendly enhancement or new capability for MsgFlow.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        MsgFlow is strictly offline-first (zero `INTERNET` permission). Please keep proposals compatible with local, on-device operation.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Need
+      description: What workflow is difficult or missing today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe the behavior, UI, or data flow you would like to see.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered (Optional)
