@@ -33,6 +33,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 import com.monir.msgflow.R;
 import com.monir.msgflow.activities.CampaignDetailActivity;
+import com.monir.msgflow.data.SettingManager;
 import com.monir.msgflow.data.Settings;
 import com.monir.msgflow.db.AppDatabase;
 import com.monir.msgflow.db.entity.CampaignEntity;
@@ -212,6 +213,7 @@ public class CampaignSendingService extends Service {
                 subId -> SimManager.isSubscriptionActive(this, subId),
                 Settings.SMS_SEND_TIMEOUT_MS
         );
+        engine.setBatchLimit(SettingManager.getBatchLimit());
         activeEngine = engine;
 
         registerStatusReceiver(engine);

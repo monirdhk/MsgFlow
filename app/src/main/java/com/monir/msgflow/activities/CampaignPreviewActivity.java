@@ -6,6 +6,8 @@
 package com.monir.msgflow.activities;
 
 import android.Manifest;
+import android.app.DatePickerDialog;
+import android.app.TimePickerDialog;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
@@ -27,11 +29,12 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.List;
-import java.util.Locale;
 
 import com.monir.msgflow.R;
 import com.monir.msgflow.data.CampaignDraftHolder;
@@ -40,6 +43,7 @@ import com.monir.msgflow.data.ImportSessionHolder;
 import com.monir.msgflow.data.SettingManager;
 import com.monir.msgflow.db.entity.CampaignEntity;
 import com.monir.msgflow.db.entity.SmsQueueEntity;
+import com.monir.msgflow.services.CampaignScheduleManager;
 import com.monir.msgflow.services.SimManager;
 import com.monir.msgflow.util.PhoneNumberUtils;
 import com.monir.msgflow.util.SmsSegmentCalculator;
@@ -48,7 +52,10 @@ import com.monir.msgflow.util.ToastUtil;
 public class CampaignPreviewActivity extends AppCompatActivity {
     private CampaignDraftHolder.Draft draft;
     private CampaignRepository repository;
-    private TextView tvStats, tvTemplate;
+    private TextView tvSourceLabel, tvStatRecipients, tvStatSegments, tvStatSim, tvSkippedSummary, tvMetaExtra, tvTemplate;
+    private TextView tvScheduleSummary;
+    private MaterialButton btnClearSchedule, btnSaveDraft;
+    private long scheduledAtMillis = -1L;
     private PreviewAdapter adapter;
     private ActivityResultLauncher<String[]> permLauncher;
 
@@ -77,22 +84,91 @@ public class CampaignPreviewActivity extends AppCompatActivity {
         toolbar.setNavigationOnClickListener(v -> finish());
 
         ((TextView) findViewById(R.id.tv_campaign_title)).setText(draft.campaignName);
-        tvStats = findViewById(R.id.tv_preview_stats);
+        tvSourceLabel = findViewById(R.id.tv_source_label);
+        tvStatRecipients = findViewById(R.id.tv_stat_recipients);
+        tvStatSegments = findViewById(R.id.tv_stat_segments);
+        tvStatSim = findViewById(R.id.tv_stat_sim);
+        tvSkippedSummary = findViewById(R.id.tv_skipped_summary);
+        tvMetaExtra = findViewById(R.id.tv_meta_extra);
         tvTemplate = findViewById(R.id.tv_template_preview);
+        tvScheduleSummary = findViewById(R.id.tv_schedule_summary);
+        btnClearSchedule = findViewById(R.id.btn_clear_schedule);
+        btnSaveDraft = findViewById(R.id.btn_save_draft);
 
         RecyclerView rv = findViewById(R.id.rv_recipients);
         rv.setLayoutManager(new LinearLayoutManager(this));
         adapter = new PreviewAdapter();
         rv.setAdapter(adapter);
 
-        findViewById(R.id.btn_save_draft).setOnClickListener(v -> persistCampaign(false));
+        findViewById(R.id.card_schedule_reminder).setOnClickListener(v -> showScheduleDateTimePicker());
+        btnClearSchedule.setOnClickListener(v -> {
+            scheduledAtMillis = -1L;
+            updateScheduleUi();
+        });
+        btnSaveDraft.setOnClickListener(v -> persistCampaign(false));
         findViewById(R.id.btn_confirm_start).setOnClickListener(v -> onStartClicked());
 
+        updateScheduleUi();
         renderStats();
     }
 
+    private void showScheduleDateTimePicker() {
+        Calendar cal = Calendar.getInstance();
+        if (scheduledAtMillis > System.currentTimeMillis()) {
+            cal.setTimeInMillis(scheduledAtMillis);
+        } else {
+            cal.add(Calendar.HOUR_OF_DAY, 1);
+            cal.set(Calendar.MINUTE, 0);
+            cal.set(Calendar.SECOND, 0);
+        }
+        DatePickerDialog datePicker = new DatePickerDialog(
+                this,
+                (dp, year, month, dayOfMonth) -> {
+                    Calendar picked = Calendar.getInstance();
+                    picked.set(Calendar.YEAR, year);
+                    picked.set(Calendar.MONTH, month);
+                    picked.set(Calendar.DAY_OF_MONTH, dayOfMonth);
+                    new TimePickerDialog(
+                            this,
+                            (tp, hourOfDay, minute) -> {
+                                picked.set(Calendar.HOUR_OF_DAY, hourOfDay);
+                                picked.set(Calendar.MINUTE, minute);
+                                picked.set(Calendar.SECOND, 0);
+                                picked.set(Calendar.MILLISECOND, 0);
+                                if (picked.getTimeInMillis() <= System.currentTimeMillis() + 30_000L) {
+                                    ToastUtil.show(this, R.string.schedule_past_time_error);
+                                    return;
+                                }
+                                scheduledAtMillis = picked.getTimeInMillis();
+                                updateScheduleUi();
+                            },
+                            cal.get(Calendar.HOUR_OF_DAY),
+                            cal.get(Calendar.MINUTE),
+                            false
+                    ).show();
+                },
+                cal.get(Calendar.YEAR),
+                cal.get(Calendar.MONTH),
+                cal.get(Calendar.DAY_OF_MONTH)
+        );
+        datePicker.getDatePicker().setMinDate(System.currentTimeMillis() - 1000L);
+        datePicker.show();
+    }
+
+    private void updateScheduleUi() {
+        if (scheduledAtMillis > System.currentTimeMillis()) {
+            String formatted = CampaignScheduleManager.formatTime(scheduledAtMillis);
+            tvScheduleSummary.setText(getString(R.string.schedule_subtitle_set, formatted));
+            btnClearSchedule.setVisibility(View.VISIBLE);
+            btnSaveDraft.setText(R.string.schedule_save_and_set);
+        } else {
+            tvScheduleSummary.setText(R.string.schedule_subtitle_none);
+            btnClearSchedule.setVisibility(View.GONE);
+            btnSaveDraft.setText(R.string.save_draft);
+        }
+    }
+
     private void renderStats() {
-        int total = draft.recipients.size();
         int valid = 0, dup = 0, invalid = 0, totalSegments = 0;
         for (CampaignDraftHolder.DraftRecipient r : draft.recipients) {
             if (r.duplicate) dup++;
@@ -103,28 +179,37 @@ public class CampaignPreviewActivity extends AppCompatActivity {
             }
         }
         double rate = SettingManager.getSmsRate();
-        String simText = !TextUtils.isEmpty(draft.selectedSimLabel) ? draft.selectedSimLabel : "Not selected";
-        StringBuilder sb = new StringBuilder();
-        sb.append("Source: ").append(draft.sourceLabel)
-                .append("\nSelected SIM: ").append(simText)
-                .append("\nTotal: ").append(total)
-                .append("  •  Valid: ").append(valid)
-                .append("  •  Duplicates: ").append(dup)
-                .append("  •  Invalid: ").append(invalid)
-                .append("\nEstimated SMS Segments: ").append(totalSegments);
-        if (rate > 0) {
-            sb.append(String.format(Locale.getDefault(), "  •  Est. Cost: ৳%.2f", totalSegments * rate));
+        String simText = !TextUtils.isEmpty(draft.selectedSimLabel)
+                ? draft.selectedSimLabel : getString(R.string.not_selected);
+
+        tvSourceLabel.setText(draft.sourceLabel);
+        tvStatRecipients.setText(String.valueOf(valid));
+        tvStatSegments.setText(String.valueOf(totalSegments));
+        tvStatSim.setText(simText);
+
+        int skipped = dup + invalid;
+        if (skipped > 0) {
+            tvSkippedSummary.setVisibility(View.VISIBLE);
+            tvSkippedSummary.setText(getString(R.string.preview_skipped_summary, skipped, dup, invalid));
+        } else {
+            tvSkippedSummary.setVisibility(View.GONE);
         }
-        sb.append("\nInterval: ").append(String.format(Locale.getDefault(), "%.1fs", draft.delayMs / 1000f))
-                .append(draft.randomizeDelay ? " (randomized)" : " (fixed)");
-        tvStats.setText(sb.toString());
+
+        if (rate > 0) {
+            tvMetaExtra.setText(getString(R.string.preview_cost_interval_format,
+                    totalSegments * rate, draft.delayMs / 1000f));
+        } else {
+            String modeText = getString(draft.randomizeDelay ? R.string.delay_randomized : R.string.delay_fixed);
+            tvMetaExtra.setText(getString(R.string.preview_interval_only_format,
+                    draft.delayMs / 1000f, modeText));
+        }
 
         if (CampaignEntity.MODE_SAME.equals(draft.messageMode)) {
             tvTemplate.setVisibility(View.VISIBLE);
-            tvTemplate.setText("Template:\n" + draft.templateText);
+            tvTemplate.setText(draft.templateText);
         } else {
             tvTemplate.setVisibility(View.VISIBLE);
-            tvTemplate.setText("Mode: Individual personalized message per recipient");
+            tvTemplate.setText(R.string.individual_mode_note);
         }
         adapter.setItems(draft.recipients);
     }
@@ -205,6 +290,11 @@ public class CampaignPreviewActivity extends AppCompatActivity {
         }
 
         repository.createCampaignWithQueue(campaign, queueItems, campaignId -> {
+            if (!startImmediately && scheduledAtMillis > System.currentTimeMillis()) {
+                CampaignScheduleManager.schedule(this, campaignId, scheduledAtMillis);
+                ToastUtil.show(this, getString(R.string.schedule_saved_toast,
+                        CampaignScheduleManager.formatTime(scheduledAtMillis)));
+            }
             CampaignDraftHolder.clear();
             ImportSessionHolder.clearCampaignDraft();
             onCampaignPersisted(campaignId, startImmediately);

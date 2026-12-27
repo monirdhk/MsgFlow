@@ -294,4 +294,26 @@ public class SmsQueueEngineTest {
         db.campaignDao().updateStatus(cid, CampaignEntity.STATUS_CANCELLED, null, System.currentTimeMillis());
         assertEquals(4, db.smsHistoryDao().getFilteredSync("ALL", "").size());
     }
+
+    @Test
+    public void batchLimit_autoPausesAfterConfiguredCount() {
+        long cid = createCampaignWithMessages("Batch Limit Test", 5, 1, false);
+        AtomicReference<SmsQueueEngine> engineRef = new AtomicReference<>();
+
+        SmsDispatcher.SmsTransport transport = (smsId, campaignId, phone, body, subId, token) -> {
+            callbackExec.execute(() -> engineRef.get().onSentResult(smsId, true, 0, null));
+            return true;
+        };
+
+        SmsQueueEngine engine = new SmsQueueEngine(db, transport, subId -> true, 5000);
+        engine.setBatchLimit(2);
+        engineRef.set(engine);
+        engine.runCampaignBlocking(cid, null);
+
+        CampaignEntity after = db.campaignDao().getById(cid);
+        assertEquals(CampaignEntity.STATUS_PAUSED, after.campaignStatus);
+        assertTrue(after.pauseReason != null && after.pauseReason.startsWith(SmsQueueEngine.PAUSE_REASON_BATCH_LIMIT_PREFIX));
+        assertEquals(2, db.smsQueueDao().getCampaignCountsSync(cid).sent);
+        assertEquals(3, db.smsQueueDao().getCampaignCountsSync(cid).pending);
+    }
 }

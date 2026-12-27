@@ -49,6 +49,7 @@ public final class LocaleUtils {
 
     public static String getLanguageDisplayName(Context context, String tag) {
         if ("en-US".equals(tag)) return "English";
+        if ("bn".equals(tag)) return "বাংলা (Bengali)";
         return context.getString(R.string.language_auto);
     }
 }

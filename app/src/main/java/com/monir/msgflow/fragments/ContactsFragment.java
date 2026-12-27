@@ -11,10 +11,8 @@ import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.CheckBox;
-import android.widget.EditText;
 import android.widget.ImageButton;
-import android.widget.LinearLayout;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -24,6 +22,8 @@ import androidx.lifecycle.LiveData;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import com.google.android.material.tabs.TabLayout;
@@ -41,6 +41,7 @@ import com.monir.msgflow.adapters.ContactListAdapter;
 import com.monir.msgflow.data.ContactRepository;
 import com.monir.msgflow.db.entity.ContactEntity;
 import com.monir.msgflow.db.model.ContactListWithCount;
+import com.monir.msgflow.util.PhoneContactPicker;
 import com.monir.msgflow.util.ToastUtil;
 
 public class ContactsFragment extends Fragment {
@@ -55,8 +56,11 @@ public class ContactsFragment extends Fragment {
     private TabLayout tabLayout;
     private TextInputEditText etSearch;
     private RecyclerView rvContacts, rvLists;
-    private TextView tvEmpty, tvSelectedCount;
-    private View layoutSelectionBar, layoutListsActions;
+    private TextView tvEmpty, tvEmptyTitle, tvSelectedCount;
+    private ImageView ivEmptyIcon;
+    private MaterialButton btnEmptyAction;
+    private View layoutEmpty, layoutSelectionBar, layoutListsActions;
+    private PhoneContactPicker phoneContactPicker;
     private ImageButton btnSort, btnMoreAction;
     private ExtendedFloatingActionButton fabAdd;
 
@@ -92,7 +96,11 @@ public class ContactsFragment extends Fragment {
         etSearch = view.findViewById(R.id.et_search);
         rvContacts = view.findViewById(R.id.rv_contacts);
         rvLists = view.findViewById(R.id.rv_lists);
+        layoutEmpty = view.findViewById(R.id.layout_empty);
+        ivEmptyIcon = view.findViewById(R.id.iv_empty_icon);
+        tvEmptyTitle = view.findViewById(R.id.tv_empty_title);
         tvEmpty = view.findViewById(R.id.tv_empty);
+        btnEmptyAction = view.findViewById(R.id.btn_empty_action);
         tvSelectedCount = view.findViewById(R.id.tv_selected_count);
         layoutSelectionBar = view.findViewById(R.id.layout_selection_bar);
         layoutListsActions = view.findViewById(R.id.layout_lists_actions);
@@ -146,11 +154,12 @@ public class ContactsFragment extends Fragment {
 
         fabAdd.setOnClickListener(v -> {
             if (activeTab == TAB_CONTACTS) {
-                ContactEditActivity.open(requireContext(), 0L);
+                phoneContactPicker.showAddChooser(() -> ContactEditActivity.open(requireContext(), 0L));
             } else {
                 showCreateListDialog();
             }
         });
+        btnEmptyAction.setOnClickListener(v -> fabAdd.performClick());
 
         etSearch.addTextChangedListener(new TextWatcher() {
             @Override
@@ -213,6 +222,7 @@ public class ContactsFragment extends Fragment {
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        phoneContactPicker = new PhoneContactPicker(this);
         exportLauncher = registerForActivityResult(
                 new androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
                 result -> {
@@ -301,11 +311,19 @@ public class ContactsFragment extends Fragment {
 
     private void updateEmptyState() {
         if (activeTab == TAB_CONTACTS) {
+            ivEmptyIcon.setImageResource(R.drawable.ic_contacts);
+            tvEmptyTitle.setText(R.string.empty_contacts_title);
             tvEmpty.setText(R.string.empty_contacts);
-            tvEmpty.setVisibility(latestContactCount == 0 ? View.VISIBLE : View.GONE);
+            btnEmptyAction.setText(R.string.add_contact);
+            btnEmptyAction.setIconResource(R.drawable.ic_person_add);
+            layoutEmpty.setVisibility(latestContactCount == 0 ? View.VISIBLE : View.GONE);
         } else {
+            ivEmptyIcon.setImageResource(R.drawable.ic_group);
+            tvEmptyTitle.setText(R.string.empty_lists_title);
             tvEmpty.setText(R.string.empty_lists);
-            tvEmpty.setVisibility(latestListCount == 0 ? View.VISIBLE : View.GONE);
+            btnEmptyAction.setText(R.string.create_list);
+            btnEmptyAction.setIconResource(R.drawable.ic_list_add);
+            layoutEmpty.setVisibility(latestListCount == 0 ? View.VISIBLE : View.GONE);
         }
     }
 
@@ -323,29 +341,21 @@ public class ContactsFragment extends Fragment {
     }
 
     private void showCreateListDialog() {
-        LinearLayout container = new LinearLayout(requireContext());
-        container.setOrientation(LinearLayout.VERTICAL);
-        int pad = (int) (20 * getResources().getDisplayMetrics().density);
-        container.setPadding(pad, pad / 2, pad, 0);
-
-        EditText etName = new EditText(requireContext());
-        etName.setHint(R.string.list_name);
-        container.addView(etName);
-
-        EditText etDesc = new EditText(requireContext());
-        etDesc.setHint(R.string.list_description);
-        container.addView(etDesc);
+        View form = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_list_form, null, false);
+        TextInputEditText etName = form.findViewById(R.id.et_list_name);
+        TextInputEditText etDesc = form.findViewById(R.id.et_list_desc);
 
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.create_list)
-                .setView(container)
+                .setView(form)
                 .setPositiveButton(R.string.create, (d, w) -> {
-                    String name = etName.getText().toString().trim();
+                    String name = etName.getText() != null ? etName.getText().toString().trim() : "";
+                    String desc = etDesc.getText() != null ? etDesc.getText().toString().trim() : "";
                     if (name.isEmpty()) {
-                        ToastUtil.show(requireContext(), "List name is required.");
+                        ToastUtil.show(requireContext(), R.string.list_name_required);
                         return;
                     }
-                    repository.createList(name, etDesc.getText().toString(),
+                    repository.createList(name, desc,
                             id -> ToastUtil.show(requireContext(), "Created list \"" + name + "\"."));
                 })
                 .setNegativeButton(R.string.cancel, null)
@@ -384,33 +394,25 @@ public class ContactsFragment extends Fragment {
     }
 
     private void showMergeTargetDialog(List<Long> sourceIds) {
-        LinearLayout container = new LinearLayout(requireContext());
-        container.setOrientation(LinearLayout.VERTICAL);
-        int pad = (int) (20 * getResources().getDisplayMetrics().density);
-        container.setPadding(pad, pad / 2, pad, 0);
-
-        EditText etName = new EditText(requireContext());
-        etName.setHint("New merged list name");
-        container.addView(etName);
-
-        EditText etDesc = new EditText(requireContext());
-        etDesc.setHint(R.string.list_description);
-        container.addView(etDesc);
-
-        CheckBox cbDeleteSources = new CheckBox(requireContext());
-        cbDeleteSources.setText("Delete source lists after merging (contacts preserved)");
-        container.addView(cbDeleteSources);
+        View form = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_list_form, null, false);
+        com.google.android.material.textfield.TextInputLayout tilName = form.findViewById(R.id.til_list_name);
+        tilName.setHint(R.string.merged_list_name);
+        TextInputEditText etName = form.findViewById(R.id.et_list_name);
+        TextInputEditText etDesc = form.findViewById(R.id.et_list_desc);
+        MaterialCheckBox cbDeleteSources = form.findViewById(R.id.cb_delete_sources);
+        cbDeleteSources.setVisibility(View.VISIBLE);
 
         new MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Merged List Details")
-                .setView(container)
+                .setTitle(R.string.merged_list_details)
+                .setView(form)
                 .setPositiveButton(R.string.merge, (d, w) -> {
-                    String name = etName.getText().toString().trim();
+                    String name = etName.getText() != null ? etName.getText().toString().trim() : "";
+                    String desc = etDesc.getText() != null ? etDesc.getText().toString().trim() : "";
                     if (name.isEmpty()) {
-                        ToastUtil.show(requireContext(), "Merged list name is required.");
+                        ToastUtil.show(requireContext(), R.string.list_name_required);
                         return;
                     }
-                    repository.mergeLists(sourceIds, 0L, name, etDesc.getText().toString(),
+                    repository.mergeLists(sourceIds, 0L, name, desc,
                             cbDeleteSources.isChecked(),
                             targetId -> ToastUtil.show(requireContext(), "Merged into \"" + name + "\"."));
                 })

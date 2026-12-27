@@ -14,7 +14,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
-import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -50,7 +49,7 @@ import com.monir.msgflow.util.ToastUtil;
  */
 public class SmsHistoryFragment extends Fragment {
     private SmsHistoryAdapter adapter;
-    private TextView tvEmpty;
+    private View layoutEmpty;
     private LiveData<List<SmsHistoryEntity>> currentLive;
     private String currentFilter = "ALL";
     private String currentQuery = "";
@@ -92,7 +91,7 @@ public class SmsHistoryFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        tvEmpty = view.findViewById(R.id.tv_empty);
+        layoutEmpty = view.findViewById(R.id.layout_empty);
         RecyclerView rv = view.findViewById(R.id.rv_history);
         rv.setLayoutManager(new LinearLayoutManager(requireContext()));
         adapter = new SmsHistoryAdapter();
@@ -144,7 +143,7 @@ public class SmsHistoryFragment extends Fragment {
         }
         currentLive.observe(getViewLifecycleOwner(), list -> {
             adapter.setItems(list);
-            tvEmpty.setVisibility(list == null || list.isEmpty() ? View.VISIBLE : View.GONE);
+            layoutEmpty.setVisibility(list == null || list.isEmpty() ? View.VISIBLE : View.GONE);
         });
     }
 

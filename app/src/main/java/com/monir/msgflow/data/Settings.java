@@ -33,6 +33,8 @@ public final class Settings {
 
     public static final String LANGUAGE_DEFAULT = "auto";
     public static final int DEFAULT_SIM_SUB_ID_UNSET = -1;
+    public static final int BATCH_LIMIT_DEFAULT = 0; // 0 = unlimited
+    public static final int BATCH_LIMIT_MAX = 5000;
     public static final long SMS_SEND_TIMEOUT_MS = 60_000L;
 
     public static final int EXCEL_ROW_COUNT_MAX = 5000;

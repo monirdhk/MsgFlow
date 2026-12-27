@@ -9,7 +9,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -33,7 +32,7 @@ import com.monir.msgflow.util.ToastUtil;
 public class CampaignsFragment extends Fragment {
     private CampaignRepository repository;
     private CampaignAdapter adapter;
-    private TextView tvEmpty;
+    private View layoutEmpty;
     private LiveData<List<CampaignEntity>> currentLive;
 
     @Nullable
@@ -48,7 +47,9 @@ public class CampaignsFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         repository = new CampaignRepository(requireContext());
 
-        tvEmpty = view.findViewById(R.id.tv_empty);
+        layoutEmpty = view.findViewById(R.id.layout_empty);
+        view.findViewById(R.id.btn_empty_new_campaign).setOnClickListener(v ->
+                CampaignCreateActivity.open(requireContext()));
         RecyclerView rv = view.findViewById(R.id.rv_campaigns);
         rv.setLayoutManager(new LinearLayoutManager(requireContext()));
         adapter = new CampaignAdapter();
@@ -89,7 +90,7 @@ public class CampaignsFragment extends Fragment {
         currentLive = repository.observeAllCampaigns();
         currentLive.observe(getViewLifecycleOwner(), list -> {
             adapter.setItems(list);
-            tvEmpty.setVisibility(list == null || list.isEmpty() ? View.VISIBLE : View.GONE);
+            layoutEmpty.setVisibility(list == null || list.isEmpty() ? View.VISIBLE : View.GONE);
         });
     }
 
@@ -98,7 +99,7 @@ public class CampaignsFragment extends Fragment {
         currentLive = repository.observeByStatuses(statuses);
         currentLive.observe(getViewLifecycleOwner(), list -> {
             adapter.setItems(list);
-            tvEmpty.setVisibility(list == null || list.isEmpty() ? View.VISIBLE : View.GONE);
+            layoutEmpty.setVisibility(list == null || list.isEmpty() ? View.VISIBLE : View.GONE);
         });
     }
 }

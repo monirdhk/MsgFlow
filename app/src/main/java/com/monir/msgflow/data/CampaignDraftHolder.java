@@ -38,7 +38,15 @@ public final class CampaignDraftHolder {
         public final List<DraftRecipient> recipients = new ArrayList<>();
     }
 
+    public static final class ReusePayload {
+        public String suggestedName = "";
+        public String templateText = "";
+        public String pastedNumbersText = "";
+        public int preferredSimSubId = -1;
+    }
+
     private static Draft currentDraft;
+    private static ReusePayload pendingReuse;
 
     private CampaignDraftHolder() {
     }
@@ -53,5 +61,15 @@ public final class CampaignDraftHolder {
 
     public static void clear() {
         currentDraft = null;
+    }
+
+    public static void setPendingReuse(ReusePayload payload) {
+        pendingReuse = payload;
+    }
+
+    public static ReusePayload consumePendingReuse() {
+        ReusePayload p = pendingReuse;
+        pendingReuse = null;
+        return p;
     }
 }

@@ -9,6 +9,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.view.View;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -30,6 +31,9 @@ public class ContactEditActivity extends AppCompatActivity {
 
     private TextInputLayout tilName, tilPhone;
     private TextInputEditText etName, etPhone, etEmail, etEmployeeId, etDesignation, etDepartment, etOrganization, etNotes;
+    private View layoutMoreDetails;
+    private MaterialButton btnToggleMoreDetails;
+    private boolean moreDetailsExpanded = false;
     private ContactRepository repository;
     private long contactId = 0L;
     private ContactEntity existingContact;
@@ -62,7 +66,11 @@ public class ContactEditActivity extends AppCompatActivity {
         etDepartment = findViewById(R.id.et_department);
         etOrganization = findViewById(R.id.et_organization);
         etNotes = findViewById(R.id.et_notes);
+        layoutMoreDetails = findViewById(R.id.layout_more_details);
+        btnToggleMoreDetails = findViewById(R.id.btn_toggle_more_details);
         MaterialButton btnSave = findViewById(R.id.btn_save);
+
+        btnToggleMoreDetails.setOnClickListener(v -> setMoreDetailsExpanded(!moreDetailsExpanded));
 
         if (contactId > 0) {
             repository.observeContact(contactId).observe(this, c -> {
@@ -76,6 +84,15 @@ public class ContactEditActivity extends AppCompatActivity {
         btnSave.setOnClickListener(v -> validateAndSave());
     }
 
+    private void setMoreDetailsExpanded(boolean expanded) {
+        moreDetailsExpanded = expanded;
+        layoutMoreDetails.setVisibility(expanded ? View.VISIBLE : View.GONE);
+        btnToggleMoreDetails.setText(expanded
+                ? R.string.contact_more_details_hide
+                : R.string.contact_more_details_show);
+        btnToggleMoreDetails.setIconResource(expanded ? R.drawable.ic_close : R.drawable.ic_add);
+    }
+
     private void populateFields(ContactEntity c) {
         etName.setText(c.name);
         etPhone.setText(c.phoneNumber);
@@ -85,6 +102,15 @@ public class ContactEditActivity extends AppCompatActivity {
         etDepartment.setText(c.department);
         etOrganization.setText(c.organization);
         etNotes.setText(c.notes);
+
+        boolean hasExtra = !TextUtils.isEmpty(c.email)
+                || !TextUtils.isEmpty(c.employeeId)
+                || !TextUtils.isEmpty(c.designation)
+                || !TextUtils.isEmpty(c.department)
+                || !TextUtils.isEmpty(c.organization);
+        if (hasExtra) {
+            setMoreDetailsExpanded(true);
+        }
     }
 
     private void validateAndSave() {

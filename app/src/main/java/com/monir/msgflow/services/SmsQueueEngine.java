@@ -29,6 +29,7 @@ public class SmsQueueEngine {
     public static final String PAUSE_REASON_USER = "Paused by user";
     public static final String PAUSE_REASON_SIM_UNAVAILABLE = "Selected SIM became unavailable";
     public static final String PAUSE_REASON_TIMEOUT = "Service timeout limit reached";
+    public static final String PAUSE_REASON_BATCH_LIMIT_PREFIX = "Batch limit reached";
 
     public interface SimAvailabilityChecker {
         boolean isSimAvailable(int subId);
@@ -64,6 +65,7 @@ public class SmsQueueEngine {
     private final AtomicBoolean pauseRequested = new AtomicBoolean(false);
     private final AtomicBoolean cancelRequested = new AtomicBoolean(false);
     private volatile String pauseReason = PAUSE_REASON_USER;
+    private volatile int batchLimit = 0;
     private volatile InFlight inFlight = null;
     private volatile Thread workerThread = null;
 
@@ -84,6 +86,10 @@ public class SmsQueueEngine {
 
     public String getSessionToken() {
         return sessionToken;
+    }
+
+    public void setBatchLimit(int limit) {
+        this.batchLimit = Math.max(0, limit);
     }
 
     public void requestPause(String reason) {
@@ -142,6 +148,7 @@ public class SmsQueueEngine {
 
         campaignDao.markStarted(campaignId, CampaignEntity.STATUS_RUNNING, System.currentTimeMillis());
 
+        int sentInSession = 0;
         while (true) {
             if (cancelRequested.get()) {
                 campaignDao.updateStatus(campaignId, CampaignEntity.STATUS_CANCELLED, null, System.currentTimeMillis());
@@ -204,6 +211,7 @@ public class SmsQueueEngine {
                     queueDao.markSent(next.smsId, now);
                     repository.recordHistoryEntrySync(campaign, next, SmsQueueEntity.STATUS_SENT,
                             null, null, now);
+                    sentInSession++;
                 } else {
                     queueDao.markFailed(next.smsId, current.errorCode, current.errorMessage, now);
                     repository.recordHistoryEntrySync(campaign, next, SmsQueueEntity.STATUS_FAILED,
@@ -223,6 +231,16 @@ public class SmsQueueEngine {
             if (pauseRequested.get()) {
                 campaignDao.updateStatus(campaignId, CampaignEntity.STATUS_PAUSED, pauseReason, System.currentTimeMillis());
                 if (listener != null) listener.onFinished(campaignId, CampaignEntity.STATUS_PAUSED, pauseReason);
+                return;
+            }
+
+            // Auto-pause if configured per-session batch limit is reached and more pending SMS remain
+            int limit = batchLimit;
+            if (limit > 0 && sentInSession >= limit && queueDao.getNextPending(campaignId) != null) {
+                String limitReason = PAUSE_REASON_BATCH_LIMIT_PREFIX + " (" + limit + " SMS). Tap Resume to continue.";
+                campaignDao.updateStatus(campaignId, CampaignEntity.STATUS_PAUSED, limitReason, System.currentTimeMillis());
+                notifyProgress(campaignId, campaign.campaignName, listener, true);
+                if (listener != null) listener.onFinished(campaignId, CampaignEntity.STATUS_PAUSED, limitReason);
                 return;
             }
 

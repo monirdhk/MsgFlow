@@ -6,6 +6,8 @@
 package com.monir.msgflow.activities;
 
 import android.Manifest;
+import android.app.DatePickerDialog;
+import android.app.TimePickerDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
@@ -32,17 +34,20 @@ import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
 import com.monir.msgflow.R;
 import com.monir.msgflow.adapters.SmsQueueAdapter;
+import com.monir.msgflow.data.CampaignDraftHolder;
 import com.monir.msgflow.data.CampaignRepository;
 import com.monir.msgflow.db.AppDatabase;
 import com.monir.msgflow.db.entity.CampaignEntity;
 import com.monir.msgflow.db.entity.SmsQueueEntity;
 import com.monir.msgflow.db.model.CampaignStatusCounts;
+import com.monir.msgflow.services.CampaignScheduleManager;
 import com.monir.msgflow.services.SimManager;
 import com.monir.msgflow.util.AppExecutors;
 import com.monir.msgflow.util.ToastUtil;
@@ -64,9 +69,9 @@ public class CampaignDetailActivity extends AppCompatActivity {
     private LiveData<List<SmsQueueEntity>> queueLive;
     private SmsQueueAdapter adapter;
 
-    private TextView tvName, tvStatus, tvMeta, tvPauseBanner, tvCounts, tvEmpty;
+    private TextView tvName, tvStatus, tvMeta, tvPauseBanner, tvScheduleBanner, tvCounts, tvEmpty;
     private LinearProgressIndicator progressBar;
-    private MaterialButton btnStartResume, btnPause, btnRetryFailed, btnReviewUnknown, btnCancel, btnReport;
+    private MaterialButton btnStartResume, btnPause, btnRetryFailed, btnReviewUnknown, btnSchedule, btnReuse, btnCancel, btnReport;
     private ActivityResultLauncher<String[]> permLauncher;
     private boolean pendingStartAfterPerm = false;
     private final SimpleDateFormat dtFmt = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
@@ -115,6 +120,7 @@ public class CampaignDetailActivity extends AppCompatActivity {
         tvStatus = findViewById(R.id.tv_campaign_status);
         tvMeta = findViewById(R.id.tv_campaign_meta);
         tvPauseBanner = findViewById(R.id.tv_pause_banner);
+        tvScheduleBanner = findViewById(R.id.tv_schedule_banner);
         progressBar = findViewById(R.id.progress_campaign);
         tvCounts = findViewById(R.id.tv_counts_summary);
         tvEmpty = findViewById(R.id.tv_empty);
@@ -123,6 +129,8 @@ public class CampaignDetailActivity extends AppCompatActivity {
         btnPause = findViewById(R.id.btn_pause);
         btnRetryFailed = findViewById(R.id.btn_retry_failed);
         btnReviewUnknown = findViewById(R.id.btn_review_unknown);
+        btnSchedule = findViewById(R.id.btn_schedule);
+        btnReuse = findViewById(R.id.btn_reuse);
         btnReport = findViewById(R.id.btn_report);
         btnCancel = findViewById(R.id.btn_cancel);
 
@@ -149,6 +157,9 @@ public class CampaignDetailActivity extends AppCompatActivity {
         btnPause.setOnClickListener(v -> onPauseClicked());
         btnRetryFailed.setOnClickListener(v -> showRetryFailedDialog());
         btnReviewUnknown.setOnClickListener(v -> showReviewUnknownDialog());
+        btnSchedule.setOnClickListener(v -> showScheduleOptionsDialog());
+        tvScheduleBanner.setOnClickListener(v -> showScheduleOptionsDialog());
+        btnReuse.setOnClickListener(v -> reuseCampaign());
         btnReport.setOnClickListener(v -> onReportClicked());
         btnCancel.setOnClickListener(v -> showCancelConfirmation());
 
@@ -162,9 +173,11 @@ public class CampaignDetailActivity extends AppCompatActivity {
             updateControlsVisibility();
             if (pendingAutoStart) {
                 pendingAutoStart = false;
+                boolean isPaused = CampaignEntity.STATUS_PAUSED.equals(campaign.campaignStatus);
                 if (CampaignEntity.STATUS_READY.equals(campaign.campaignStatus)
-                        || CampaignEntity.STATUS_DRAFT.equals(campaign.campaignStatus)) {
-                    proceedStartOrResume(campaign, false);
+                        || CampaignEntity.STATUS_DRAFT.equals(campaign.campaignStatus)
+                        || isPaused) {
+                    proceedStartOrResume(campaign, isPaused);
                 }
             }
         });
@@ -278,7 +291,85 @@ public class CampaignDetailActivity extends AppCompatActivity {
         btnPause.setVisibility(running ? View.VISIBLE : View.GONE);
         btnRetryFailed.setVisibility(!running && failed > 0 ? View.VISIBLE : View.GONE);
         btnReviewUnknown.setVisibility(unknown > 0 ? View.VISIBLE : View.GONE);
+        btnSchedule.setVisibility(canStartOrResume ? View.VISIBLE : View.GONE);
         btnCancel.setVisibility(!terminal ? View.VISIBLE : View.GONE);
+        refreshScheduleBanner(canStartOrResume);
+    }
+
+    private void refreshScheduleBanner(boolean canSchedule) {
+        long scheduledAt = CampaignScheduleManager.getScheduledTime(this, campaignId);
+        if (canSchedule && scheduledAt > System.currentTimeMillis()) {
+            tvScheduleBanner.setVisibility(View.VISIBLE);
+            tvScheduleBanner.setText(getString(R.string.schedule_banner_format,
+                    CampaignScheduleManager.formatTime(scheduledAt)));
+        } else {
+            tvScheduleBanner.setVisibility(View.GONE);
+        }
+    }
+
+    private void showScheduleOptionsDialog() {
+        long existing = CampaignScheduleManager.getScheduledTime(this, campaignId);
+        if (existing > System.currentTimeMillis()) {
+            new MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.schedule_campaign)
+                    .setMessage(getString(R.string.schedule_subtitle_set,
+                            CampaignScheduleManager.formatTime(existing)))
+                    .setPositiveButton(R.string.edit, (d, w) -> showScheduleDateTimePicker(existing))
+                    .setNeutralButton(R.string.schedule_clear, (d, w) -> {
+                        CampaignScheduleManager.cancel(this, campaignId);
+                        ToastUtil.show(this, R.string.schedule_cleared_toast);
+                        updateControlsVisibility();
+                    })
+                    .setNegativeButton(R.string.cancel, null)
+                    .show();
+        } else {
+            showScheduleDateTimePicker(-1L);
+        }
+    }
+
+    private void showScheduleDateTimePicker(long existingMillis) {
+        Calendar cal = Calendar.getInstance();
+        if (existingMillis > System.currentTimeMillis()) {
+            cal.setTimeInMillis(existingMillis);
+        } else {
+            cal.add(Calendar.HOUR_OF_DAY, 1);
+            cal.set(Calendar.MINUTE, 0);
+            cal.set(Calendar.SECOND, 0);
+        }
+        DatePickerDialog datePicker = new DatePickerDialog(
+                this,
+                (dp, year, month, dayOfMonth) -> {
+                    Calendar picked = Calendar.getInstance();
+                    picked.set(Calendar.YEAR, year);
+                    picked.set(Calendar.MONTH, month);
+                    picked.set(Calendar.DAY_OF_MONTH, dayOfMonth);
+                    new TimePickerDialog(
+                            this,
+                            (tp, hourOfDay, minute) -> {
+                                picked.set(Calendar.HOUR_OF_DAY, hourOfDay);
+                                picked.set(Calendar.MINUTE, minute);
+                                picked.set(Calendar.SECOND, 0);
+                                picked.set(Calendar.MILLISECOND, 0);
+                                if (picked.getTimeInMillis() <= System.currentTimeMillis() + 30_000L) {
+                                    ToastUtil.show(this, R.string.schedule_past_time_error);
+                                    return;
+                                }
+                                CampaignScheduleManager.schedule(this, campaignId, picked.getTimeInMillis());
+                                ToastUtil.show(this, getString(R.string.schedule_saved_toast,
+                                        CampaignScheduleManager.formatTime(picked.getTimeInMillis())));
+                                updateControlsVisibility();
+                            },
+                            cal.get(Calendar.HOUR_OF_DAY),
+                            cal.get(Calendar.MINUTE),
+                            false
+                    ).show();
+                },
+                cal.get(Calendar.YEAR),
+                cal.get(Calendar.MONTH),
+                cal.get(Calendar.DAY_OF_MONTH)
+        );
+        datePicker.getDatePicker().setMinDate(System.currentTimeMillis() - 1000L);
+        datePicker.show();
     }
 
     private void onStartResumeClicked() {
@@ -336,6 +427,7 @@ public class CampaignDetailActivity extends AppCompatActivity {
             ToastUtil.show(this, R.string.error_no_sim);
             return;
         }
+        CampaignScheduleManager.cancel(this, campaign.campaignId);
         if (isResume) {
             com.monir.msgflow.services.CampaignSendingService.resumeCampaign(this, campaign.campaignId);
         } else {
@@ -351,6 +443,33 @@ public class CampaignDetailActivity extends AppCompatActivity {
         CampaignReportActivity.open(this, campaignId);
     }
 
+    private void reuseCampaign() {
+        if (currentCampaign == null) return;
+        CampaignEntity snapshot = currentCampaign;
+        AppExecutors.getInstance().serialIO().execute(() -> {
+            List<SmsQueueEntity> items = AppDatabase.getInstance(this).smsQueueDao().getByCampaignSync(campaignId);
+            StringBuilder pasted = new StringBuilder();
+            for (SmsQueueEntity q : items) {
+                if (TextUtils.isEmpty(q.phoneNumber)) continue;
+                if (pasted.length() > 0) pasted.append('\n');
+                if (!TextUtils.isEmpty(q.recipientName)) {
+                    pasted.append(q.recipientName).append(", ").append(q.phoneNumber);
+                } else {
+                    pasted.append(q.phoneNumber);
+                }
+            }
+            CampaignDraftHolder.ReusePayload payload = new CampaignDraftHolder.ReusePayload();
+            payload.suggestedName = getString(R.string.reuse_copy_suffix, snapshot.campaignName);
+            payload.templateText = !TextUtils.isEmpty(snapshot.templateText)
+                    ? snapshot.templateText
+                    : (!items.isEmpty() ? items.get(0).messageBody : "");
+            payload.pastedNumbersText = pasted.toString();
+            payload.preferredSimSubId = snapshot.selectedSimSubscriptionId;
+            AppExecutors.getInstance().mainThread().execute(() ->
+                    CampaignCreateActivity.openForReuse(this, payload));
+        });
+    }
+
     private void showCancelConfirmation() {
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.cancel_campaign)
@@ -361,6 +480,7 @@ public class CampaignDetailActivity extends AppCompatActivity {
     }
 
     protected void performCancel() {
+        CampaignScheduleManager.cancel(this, campaignId);
         if (com.monir.msgflow.services.CampaignSendingService.isRunning()
                 && com.monir.msgflow.services.CampaignSendingService.getActiveCampaignId() == campaignId) {
             com.monir.msgflow.services.CampaignSendingService.cancelCampaign(this, campaignId);
