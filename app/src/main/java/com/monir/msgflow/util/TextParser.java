@@ -29,8 +29,9 @@ import java.util.regex.Pattern;
  * Safe placeholder substitution engine supporting both {variable} and ${variable} syntax.
  */
 public final class TextParser {
-    private static final Pattern DOLLAR_VAR_PATTERN = Pattern.compile("\\$\\{([^{}]+)}");
-    private static final Pattern ANY_VAR_PATTERN = Pattern.compile("\\$?\\{([^{}]+)}");
+    // Keep closing '}' escaped (\\}) for Android's ICU4C regex engine, which rejects bare '}'.
+    private static final Pattern DOLLAR_VAR_PATTERN = Pattern.compile("\\$\\{([^{}]+)\\}");
+    private static final Pattern ANY_VAR_PATTERN = Pattern.compile("\\$?\\{([^{}]+)\\}");
 
     private TextParser() {
     }

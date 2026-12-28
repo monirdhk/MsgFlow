@@ -16,9 +16,15 @@ package com.monir.msgflow.util;
 
 import org.junit.Test;
 
+import java.lang.reflect.Field;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.regex.Pattern;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 public class TextParserTest {
     @Test
@@ -57,5 +63,99 @@ public class TextParserTest {
     public void parse_supportsMultipleRepeatedTokens() {
         assertEquals("A-A-B",
                 TextParser.parse("${x}-${x}-${y}", Map.of("x", "A", "y", "B")));
+    }
+
+    @Test
+    public void handlesNestedUnbalancedAndEmptyBraces() {
+        Map<String, String> values = Map.of("name", "Rahim");
+
+        assertEquals("{a{name}} {name} extra } {} ${}",
+                TextParser.parse("{a{name}} {name} extra } {} ${}", values));
+        assertEquals("{aRahim} Rahim extra } {} ${}",
+                TextParser.parse("{a${name}} ${name} extra } {} ${}", values));
+        assertEquals("${aRahim} Rahim extra } {} ${}",
+                TextParser.parse("${a${name}} ${name} extra } {} ${}", values));
+
+        assertEquals("{aRahim} Rahim extra } {} ${}",
+                TextParser.parseTemplate("{a{name}} {name} extra } {} ${}", values));
+
+        assertEquals(List.of(),
+                TextParser.findUnresolvedVariables("{a{name}} {name} extra } {} ${}", Set.of("name")));
+        assertEquals(List.of("{unknown}"),
+                TextParser.findUnresolvedVariables("{a{unknown}} {} ${}", Set.of("name")));
+    }
+
+    @Test
+    public void regexPatterns_escapeLiteralClosingBracesForAndroidIcu() throws Exception {
+        for (String fieldName : List.of("DOLLAR_VAR_PATTERN", "ANY_VAR_PATTERN")) {
+            Field field = TextParser.class.getDeclaredField(fieldName);
+            field.setAccessible(true);
+            Pattern pattern = (Pattern) field.get(null);
+            String regex = pattern.pattern();
+            assertFalse(
+                    fieldName + " contains unescaped '}' outside char class/quantifier: " + regex,
+                    hasUnescapedLiteralClosingBrace(regex)
+            );
+            assertTrue(pattern.pattern().contains("\\}"));
+        }
+    }
+
+    private static boolean hasUnescapedLiteralClosingBrace(String regex) {
+        boolean escaped = false;
+        boolean inCharClass = false;
+        for (int i = 0; i < regex.length(); i++) {
+            char c = regex.charAt(i);
+            if (escaped) {
+                escaped = false;
+                continue;
+            }
+            if (c == '\\') {
+                escaped = true;
+                continue;
+            }
+            if (inCharClass) {
+                if (c == ']') {
+                    inCharClass = false;
+                }
+                continue;
+            }
+            if (c == '[') {
+                inCharClass = true;
+                continue;
+            }
+            if (c == '{') {
+                int quantifierEnd = findQuantifierEnd(regex, i);
+                if (quantifierEnd != -1) {
+                    i = quantifierEnd;
+                }
+                continue;
+            }
+            if (c == '}') {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static int findQuantifierEnd(String regex, int openIndex) {
+        int i = openIndex + 1;
+        int digits = 0;
+        while (i < regex.length() && Character.isDigit(regex.charAt(i))) {
+            digits++;
+            i++;
+        }
+        if (digits == 0) {
+            return -1;
+        }
+        if (i < regex.length() && regex.charAt(i) == ',') {
+            i++;
+            while (i < regex.length() && Character.isDigit(regex.charAt(i))) {
+                i++;
+            }
+        }
+        if (i < regex.length() && regex.charAt(i) == '}') {
+            return i;
+        }
+        return -1;
     }
 }
