@@ -22,6 +22,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LiveData;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -106,7 +107,7 @@ public class CampaignDetailActivity extends AppCompatActivity {
                     boolean granted = SimManager.hasRequiredSendingPermissions(this);
                     if (granted && pendingStartAfterPerm && currentCampaign != null) {
                         pendingStartAfterPerm = false;
-                        proceedStartOrResume(currentCampaign, false);
+                        onStartResumeClicked();
                     } else {
                         pendingStartAfterPerm = false;
                         if (!granted) ToastUtil.show(this, R.string.permission_denied_exit);
@@ -171,15 +172,7 @@ public class CampaignDetailActivity extends AppCompatActivity {
             }
             renderCampaignHeader(campaign);
             updateControlsVisibility();
-            if (pendingAutoStart) {
-                pendingAutoStart = false;
-                boolean isPaused = CampaignEntity.STATUS_PAUSED.equals(campaign.campaignStatus);
-                if (CampaignEntity.STATUS_READY.equals(campaign.campaignStatus)
-                        || CampaignEntity.STATUS_DRAFT.equals(campaign.campaignStatus)
-                        || isPaused) {
-                    proceedStartOrResume(campaign, isPaused);
-                }
-            }
+            maybeRunPendingAutoStart();
         });
 
         repository.observeCounts(campaignId).observe(this, counts -> {
@@ -189,6 +182,25 @@ public class CampaignDetailActivity extends AppCompatActivity {
         });
 
         subscribeQueue();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        maybeRunPendingAutoStart();
+    }
+
+    private void maybeRunPendingAutoStart() {
+        if (!pendingAutoStart || currentCampaign == null) return;
+        if (!getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED)) return;
+        pendingAutoStart = false;
+        CampaignEntity campaign = currentCampaign;
+        boolean isPaused = CampaignEntity.STATUS_PAUSED.equals(campaign.campaignStatus);
+        if (CampaignEntity.STATUS_READY.equals(campaign.campaignStatus)
+                || CampaignEntity.STATUS_DRAFT.equals(campaign.campaignStatus)
+                || isPaused) {
+            proceedStartOrResume(campaign, isPaused);
+        }
     }
 
     private void subscribeQueue() {
@@ -244,7 +256,10 @@ public class CampaignDetailActivity extends AppCompatActivity {
         tvStatus.setBackgroundTintList(ColorStateList.valueOf(bg));
 
         String sim = !TextUtils.isEmpty(c.selectedSimDisplayName)
-                ? c.selectedSimDisplayName : ("SIM subId " + c.selectedSimSubscriptionId);
+                ? c.selectedSimDisplayName
+                : (c.selectedSimSubscriptionId >= 0
+                        ? ("SIM subId " + c.selectedSimSubscriptionId)
+                        : getString(R.string.not_selected));
         String mode = CampaignEntity.MODE_INDIVIDUAL.equals(c.messageMode)
                 ? getString(R.string.mode_individual_message) : getString(R.string.mode_same_message);
         String src = !TextUtils.isEmpty(c.sourceLabel) ? c.sourceLabel : c.sourceType;
@@ -392,6 +407,10 @@ public class CampaignDetailActivity extends AppCompatActivity {
                     .show();
             return;
         }
+        if (currentCampaign.selectedSimSubscriptionId < 0) {
+            promptSimForUnassignedDraft();
+            return;
+        }
         if (!SimManager.isSubscriptionActive(this, currentCampaign.selectedSimSubscriptionId)) {
             new MaterialAlertDialogBuilder(this)
                     .setTitle(R.string.error_no_sim)
@@ -401,17 +420,52 @@ public class CampaignDetailActivity extends AppCompatActivity {
                     .show();
             return;
         }
-        boolean isPaused = CampaignEntity.STATUS_PAUSED.equals(currentCampaign.campaignStatus);
+        confirmOrResumeCampaign(currentCampaign);
+    }
+
+    private void promptSimForUnassignedDraft() {
+        if (isFinishing() || isDestroyed()) return;
+        List<SimManager.SimOption> sims = SimManager.getActiveSims(this);
+        if (sims.isEmpty()) {
+            ToastUtil.show(this, R.string.error_no_sim);
+            return;
+        }
+        String[] labels = new String[sims.size()];
+        for (int i = 0; i < sims.size(); i++) {
+            labels[i] = sims.get(i).label;
+        }
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.select_sim_dialog_title)
+                .setItems(labels, (d, which) -> {
+                    if (which < 0 || which >= sims.size()) return;
+                    SimManager.SimOption chosen = sims.get(which);
+                    repository.assignSimIfUnassigned(campaignId, chosen.subscriptionId, chosen.label, updated -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        if (updated > 0 && currentCampaign != null) {
+                            currentCampaign.selectedSimSubscriptionId = chosen.subscriptionId;
+                            currentCampaign.selectedSimDisplayName = chosen.label;
+                            renderCampaignHeader(currentCampaign);
+                            confirmOrResumeCampaign(currentCampaign);
+                        }
+                    });
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    private void confirmOrResumeCampaign(CampaignEntity campaign) {
+        if (isFinishing() || isDestroyed()) return;
+        boolean isPaused = CampaignEntity.STATUS_PAUSED.equals(campaign.campaignStatus);
         if (isPaused) {
-            proceedStartOrResume(currentCampaign, true);
+            proceedStartOrResume(campaign, true);
         } else {
-            int pendingCount = currentCounts != null ? currentCounts.pending : currentCampaign.recipientCount;
+            int pendingCount = currentCounts != null ? currentCounts.pending : campaign.recipientCount;
             new MaterialAlertDialogBuilder(this)
                     .setTitle(R.string.confirm_send_title)
                     .setMessage("Send " + pendingCount + " pending SMS sequentially via "
-                            + currentCampaign.selectedSimDisplayName + "?\n\n"
+                            + campaign.selectedSimDisplayName + "?\n\n"
                             + "Only send to recipients for whom you have appropriate permission.")
-                    .setPositiveButton(R.string.start_campaign, (d, w) -> proceedStartOrResume(currentCampaign, false))
+                    .setPositiveButton(R.string.start_campaign, (d, w) -> proceedStartOrResume(campaign, false))
                     .setNegativeButton(R.string.cancel, null)
                     .show();
         }
@@ -423,15 +477,20 @@ public class CampaignDetailActivity extends AppCompatActivity {
             ToastUtil.show(this, R.string.permission_rationale_sms);
             return;
         }
+        if (campaign.selectedSimSubscriptionId < 0) {
+            promptSimForUnassignedDraft();
+            return;
+        }
         if (!SimManager.isSubscriptionActive(this, campaign.selectedSimSubscriptionId)) {
             ToastUtil.show(this, R.string.error_no_sim);
             return;
         }
         CampaignScheduleManager.cancel(this, campaign.campaignId);
-        if (isResume) {
-            com.monir.msgflow.services.CampaignSendingService.resumeCampaign(this, campaign.campaignId);
-        } else {
-            com.monir.msgflow.services.CampaignSendingService.startCampaign(this, campaign.campaignId);
+        boolean started = isResume
+                ? com.monir.msgflow.services.CampaignSendingService.resumeCampaign(this, campaign.campaignId)
+                : com.monir.msgflow.services.CampaignSendingService.startCampaign(this, campaign.campaignId);
+        if (!started) {
+            ToastUtil.show(this, R.string.service_start_failed);
         }
     }
 
@@ -465,12 +524,16 @@ public class CampaignDetailActivity extends AppCompatActivity {
                     : (!items.isEmpty() ? items.get(0).messageBody : "");
             payload.pastedNumbersText = pasted.toString();
             payload.preferredSimSubId = snapshot.selectedSimSubscriptionId;
-            AppExecutors.getInstance().mainThread().execute(() ->
-                    CampaignCreateActivity.openForReuse(this, payload));
+            AppExecutors.getInstance().mainThread().execute(() -> {
+                if (!isFinishing() && !isDestroyed()) {
+                    CampaignCreateActivity.openForReuse(this, payload);
+                }
+            });
         });
     }
 
     private void showCancelConfirmation() {
+        if (isFinishing() || isDestroyed()) return;
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.cancel_campaign)
                 .setMessage("Cancel this campaign? Already submitted SMS history will be preserved, and no further pending messages will be sent.")
@@ -494,6 +557,7 @@ public class CampaignDetailActivity extends AppCompatActivity {
         AppExecutors.getInstance().serialIO().execute(() -> {
             List<SmsQueueEntity> failedItems = AppDatabase.getInstance(this).smsQueueDao().getFailedByCampaignSync(campaignId);
             AppExecutors.getInstance().mainThread().execute(() -> {
+                if (isFinishing() || isDestroyed()) return;
                 if (failedItems.isEmpty()) {
                     ToastUtil.show(this, "No failed messages available to retry.");
                     return;
@@ -520,6 +584,7 @@ public class CampaignDetailActivity extends AppCompatActivity {
                                 return;
                             }
                             repository.retrySelectedFailed(campaignId, selectedIds, count -> {
+                                if (isFinishing() || isDestroyed()) return;
                                 ToastUtil.show(this, count + " failed message(s) moved back to Pending.");
                                 if (count > 0) {
                                     new MaterialAlertDialogBuilder(this)

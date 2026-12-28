@@ -8,6 +8,7 @@ package com.monir.msgflow.activities;
 import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextUtils;
@@ -132,6 +133,7 @@ public class CampaignCreateActivity extends AppCompatActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        SettingManager.init(this);
         setContentView(R.layout.activity_campaign_create);
 
         contactRepo = new ContactRepository(this);
@@ -180,6 +182,12 @@ public class CampaignCreateActivity extends AppCompatActivity {
         refreshInlineSims();
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        refreshInlineSims();
+    }
+
     private void setupVariableChips(ChipGroup group) {
         group.removeAllViews();
         addQuickVarChip(group, R.string.chip_var_name, "name");
@@ -205,12 +213,16 @@ public class CampaignCreateActivity extends AppCompatActivity {
         Editable editable = etMessage.getText();
         if (editable == null) return;
         String token = "{" + varName + "}";
-        int start = Math.max(0, etMessage.getSelectionStart());
-        int end = Math.max(0, etMessage.getSelectionEnd());
+        int len = editable.length();
+        int rawStart = etMessage.getSelectionStart();
+        int rawEnd = etMessage.getSelectionEnd();
+        int start = rawStart < 0 ? len : Math.min(rawStart, len);
+        int end = rawEnd < 0 ? len : Math.min(rawEnd, len);
         editable.replace(Math.min(start, end), Math.max(start, end), token);
     }
 
     private void showMoreVariablesDialog() {
+        if (isFinishing() || isDestroyed()) return;
         List<String> labels = new ArrayList<>();
         List<String> keys = new ArrayList<>();
 
@@ -239,7 +251,11 @@ public class CampaignCreateActivity extends AppCompatActivity {
 
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.more_variables_title)
-                .setItems(labels.toArray(new String[0]), (d, which) -> insertVariableToken(keys.get(which)))
+                .setItems(labels.toArray(new String[0]), (d, which) -> {
+                    if (which >= 0 && which < keys.size()) {
+                        insertVariableToken(keys.get(which));
+                    }
+                })
                 .setNegativeButton(R.string.cancel, null)
                 .show();
     }
@@ -422,6 +438,7 @@ public class CampaignCreateActivity extends AppCompatActivity {
 
     private void loadAllContacts() {
         contactRepo.getAllContactsSync(list -> {
+            if (isFinishing() || isDestroyed() || !CampaignEntity.SOURCE_ALL_CONTACTS.equals(sourceType)) return;
             resolvedContacts.clear();
             if (list != null) resolvedContacts.addAll(list);
             tvSourceSummary.setText(getString(R.string.member_count_format, resolvedContacts.size()));
@@ -431,6 +448,11 @@ public class CampaignCreateActivity extends AppCompatActivity {
 
     private void loadListMembers(long listId) {
         contactRepo.getListMembersSync(listId, list -> {
+            if (isFinishing() || isDestroyed()
+                    || !CampaignEntity.SOURCE_CONTACT_LIST.equals(sourceType)
+                    || selectedListId != listId) {
+                return;
+            }
             resolvedContacts.clear();
             if (list != null) resolvedContacts.addAll(list);
             tvSourceSummary.setText(sourceLabel + " (" + resolvedContacts.size() + ")");
@@ -440,6 +462,7 @@ public class CampaignCreateActivity extends AppCompatActivity {
 
     private void loadSelectedContacts() {
         contactRepo.getAllContactsSync(all -> {
+            if (isFinishing() || isDestroyed() || !CampaignEntity.SOURCE_SELECTED_CONTACTS.equals(sourceType)) return;
             Set<Long> set = new HashSet<>(selectedContactIds);
             resolvedContacts.clear();
             if (all != null) {
@@ -460,6 +483,7 @@ public class CampaignCreateActivity extends AppCompatActivity {
         if (parsedPastedNumbers.isEmpty()) {
             tvSourceSummary.setText(R.string.paste_numbers_empty);
         } else {
+            tilPastedNumbers.setError(null);
             tvSourceSummary.setText(getString(R.string.paste_numbers_count, parsedPastedNumbers.size()));
         }
     }
@@ -475,7 +499,18 @@ public class CampaignCreateActivity extends AppCompatActivity {
         }
     }
 
+    private static String safePreviewSnippet(String text, int maxChars) {
+        if (text == null || text.isEmpty()) return "";
+        if (text.length() <= maxChars) return text;
+        int cut = maxChars;
+        if (Character.isHighSurrogate(text.charAt(cut - 1))) {
+            cut--;
+        }
+        return text.substring(0, Math.max(0, cut)) + "…";
+    }
+
     private void showTemplatesDialog() {
+        if (isFinishing() || isDestroyed()) return;
         List<TemplateManager.MessageTemplate> templates = TemplateManager.getTemplates(this);
         if (templates.isEmpty()) {
             ToastUtil.show(this, R.string.templates_empty);
@@ -484,16 +519,20 @@ public class CampaignCreateActivity extends AppCompatActivity {
         String[] titles = new String[templates.size()];
         for (int i = 0; i < templates.size(); i++) {
             TemplateManager.MessageTemplate t = templates.get(i);
-            String preview = t.body.length() > 48 ? t.body.substring(0, 48) + "…" : t.body;
-            titles[i] = t.title + "\n" + preview;
+            String title = safe(t.title);
+            String preview = safePreviewSnippet(safe(t.body), 48);
+            titles[i] = title.isEmpty() ? preview : (title + "\n" + preview);
         }
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.templates_dialog_title)
                 .setItems(titles, (d, which) -> {
+                    if (which < 0 || which >= templates.size() || etMessage == null) return;
                     TemplateManager.MessageTemplate chosen = templates.get(which);
-                    etMessage.setText(chosen.body);
-                    if (etMessage.getText() != null) {
-                        etMessage.setSelection(etMessage.getText().length());
+                    String body = safe(chosen.body);
+                    etMessage.setText(body);
+                    Editable editable = etMessage.getText();
+                    if (editable != null) {
+                        etMessage.setSelection(editable.length());
                     }
                 })
                 .setNeutralButton(R.string.delete, (d, w) -> showDeleteTemplateDialog(templates))
@@ -502,19 +541,23 @@ public class CampaignCreateActivity extends AppCompatActivity {
     }
 
     private void showDeleteTemplateDialog(List<TemplateManager.MessageTemplate> templates) {
+        if (isFinishing() || isDestroyed() || templates == null || templates.isEmpty()) return;
         String[] titles = new String[templates.size()];
-        for (int i = 0; i < templates.size(); i++) titles[i] = templates.get(i).title;
+        for (int i = 0; i < templates.size(); i++) titles[i] = safe(templates.get(i).title);
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.delete)
                 .setItems(titles, (d, which) -> {
-                    TemplateManager.deleteTemplate(this, templates.get(which).id);
-                    ToastUtil.show(this, R.string.template_deleted);
+                    if (which >= 0 && which < templates.size()) {
+                        TemplateManager.deleteTemplate(this, templates.get(which).id);
+                        ToastUtil.show(this, R.string.template_deleted);
+                    }
                 })
                 .setNegativeButton(R.string.cancel, null)
                 .show();
     }
 
     private void showSaveTemplateDialog() {
+        if (isFinishing() || isDestroyed() || etMessage == null) return;
         String body = etMessage.getText() != null ? etMessage.getText().toString().trim() : "";
         if (body.isEmpty()) {
             ToastUtil.show(this, R.string.template_empty_error);
@@ -522,16 +565,18 @@ public class CampaignCreateActivity extends AppCompatActivity {
         }
         View view = LayoutInflater.from(this).inflate(R.layout.dialog_edit_text, null);
         TextInputLayout inputLayout = view.findViewById(R.id.edit_text_container);
-        inputLayout.setHint(R.string.save_template_name_hint);
+        if (inputLayout != null) {
+            inputLayout.setHint(R.string.save_template_name_hint);
+        }
         EditText field = view.findViewById(R.id.edit_text);
 
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.save_template_title)
                 .setView(view)
                 .setPositiveButton(R.string.save, (d, w) -> {
-                    String title = field.getText() != null ? field.getText().toString().trim() : "";
+                    String title = field != null && field.getText() != null ? field.getText().toString().trim() : "";
                     if (title.isEmpty()) {
-                        title = body.length() > 24 ? body.substring(0, 24) + "…" : body;
+                        title = safePreviewSnippet(body, 24);
                     }
                     TemplateManager.addTemplate(this, title, body);
                     ToastUtil.show(this, R.string.template_saved);
@@ -542,19 +587,22 @@ public class CampaignCreateActivity extends AppCompatActivity {
 
     private void showListPicker() {
         contactRepo.getAllListsSync(lists -> {
+            if (isFinishing() || isDestroyed()) return;
             if (lists == null || lists.isEmpty()) {
                 ToastUtil.show(this, R.string.empty_lists);
                 return;
             }
             String[] names = new String[lists.size()];
-            for (int i = 0; i < lists.size(); i++) names[i] = lists.get(i).listName;
+            for (int i = 0; i < lists.size(); i++) names[i] = safe(lists.get(i).listName);
             new MaterialAlertDialogBuilder(this)
                     .setTitle(R.string.source_contact_list)
                     .setItems(names, (d, which) -> {
-                        ContactListEntity chosen = lists.get(which);
-                        selectedListId = chosen.listId;
-                        sourceLabel = chosen.listName;
-                        loadListMembers(chosen.listId);
+                        if (which >= 0 && which < lists.size()) {
+                            ContactListEntity chosen = lists.get(which);
+                            selectedListId = chosen.listId;
+                            sourceLabel = chosen.listName;
+                            loadListMembers(chosen.listId);
+                        }
                     })
                     .show();
         });
@@ -562,6 +610,7 @@ public class CampaignCreateActivity extends AppCompatActivity {
 
     private void showContactPicker() {
         contactRepo.getAllContactsSync(all -> {
+            if (isFinishing() || isDestroyed()) return;
             if (all == null || all.isEmpty()) {
                 ToastUtil.show(this, R.string.empty_contacts);
                 return;
@@ -571,7 +620,7 @@ public class CampaignCreateActivity extends AppCompatActivity {
             Set<Long> pre = new HashSet<>(selectedContactIds);
             for (int i = 0; i < all.size(); i++) {
                 ContactEntity c = all.get(i);
-                labels[i] = c.name + " (" + c.phoneNumber + ")";
+                labels[i] = safe(c.name) + " (" + safe(c.phoneNumber) + ")";
                 checked[i] = pre.contains(c.contactId);
             }
             new MaterialAlertDialogBuilder(this)
@@ -616,7 +665,8 @@ public class CampaignCreateActivity extends AppCompatActivity {
         chipGroupSims.setVisibility(View.VISIBLE);
         chipGroupSims.removeAllViews();
 
-        int targetSubId = preferredSimSubId > 0 ? preferredSimSubId : SettingManager.getDefaultSimSubId();
+        int targetSubId = selectedSimSubId >= 0 ? selectedSimSubId
+                : (preferredSimSubId >= 0 ? preferredSimSubId : SettingManager.getDefaultSimSubId());
         int matchedIndex = 0;
         for (int i = 0; i < sims.size(); i++) {
             if (sims.get(i).subscriptionId == targetSubId) {
@@ -647,11 +697,14 @@ public class CampaignCreateActivity extends AppCompatActivity {
     }
 
     private void requestSimPermissionOrRefresh() {
-        if (!SimManager.hasPhoneStatePermission(this)) {
-            phonePermLauncher.launch(new String[]{
-                    Manifest.permission.READ_PHONE_STATE,
-                    Manifest.permission.SEND_SMS
-            });
+        if (!SimManager.hasRequiredSendingPermissions(this)) {
+            List<String> perms = new ArrayList<>();
+            perms.add(Manifest.permission.READ_PHONE_STATE);
+            perms.add(Manifest.permission.SEND_SMS);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                perms.add(Manifest.permission.POST_NOTIFICATIONS);
+            }
+            phonePermLauncher.launch(perms.toArray(new String[0]));
         } else {
             refreshInlineSims();
         }

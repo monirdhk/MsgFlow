@@ -30,9 +30,9 @@ public final class TemplateManager {
         public final String body;
 
         public MessageTemplate(String id, String title, String body) {
-            this.id = id;
-            this.title = title;
-            this.body = body;
+            this.id = id != null ? id : "";
+            this.title = title != null ? title : "";
+            this.body = body != null ? body : "";
         }
     }
 
@@ -40,16 +40,23 @@ public final class TemplateManager {
     }
 
     public static List<MessageTemplate> getTemplates(Context context) {
-        SharedPreferences prefs = prefs(context);
-        if (!prefs.getBoolean(KEY_SEEDED, false)) {
-            List<MessageTemplate> defaults = createStarterTemplates();
-            prefs.edit()
-                    .putString(KEY_TEMPLATES_JSON, serialize(defaults))
-                    .putBoolean(KEY_SEEDED, true)
-                    .apply();
-            return defaults;
+        if (context == null) {
+            return createStarterTemplates();
         }
-        return deserialize(prefs.getString(KEY_TEMPLATES_JSON, "[]"));
+        try {
+            SharedPreferences prefs = prefs(context);
+            if (!prefs.getBoolean(KEY_SEEDED, false)) {
+                List<MessageTemplate> defaults = createStarterTemplates();
+                prefs.edit()
+                        .putString(KEY_TEMPLATES_JSON, serialize(defaults))
+                        .putBoolean(KEY_SEEDED, true)
+                        .apply();
+                return defaults;
+            }
+            return deserialize(prefs.getString(KEY_TEMPLATES_JSON, "[]"));
+        } catch (RuntimeException e) {
+            return createStarterTemplates();
+        }
     }
 
     public static MessageTemplate addTemplate(Context context, String title, String body) {
@@ -58,25 +65,35 @@ public final class TemplateManager {
         String cleanBody = body == null ? "" : body.trim();
         MessageTemplate created = new MessageTemplate(UUID.randomUUID().toString(), cleanTitle, cleanBody);
         current.add(0, created);
-        prefs(context).edit()
-                .putString(KEY_TEMPLATES_JSON, serialize(current))
-                .putBoolean(KEY_SEEDED, true)
-                .apply();
+        if (context != null) {
+            try {
+                prefs(context).edit()
+                        .putString(KEY_TEMPLATES_JSON, serialize(current))
+                        .putBoolean(KEY_SEEDED, true)
+                        .apply();
+            } catch (RuntimeException ignored) {
+            }
+        }
         return created;
     }
 
     public static void deleteTemplate(Context context, String id) {
+        if (context == null || id == null) return;
         List<MessageTemplate> current = new ArrayList<>(getTemplates(context));
-        current.removeIf(t -> t.id.equals(id));
-        prefs(context).edit()
-                .putString(KEY_TEMPLATES_JSON, serialize(current))
-                .apply();
+        current.removeIf(t -> id.equals(t.id));
+        try {
+            prefs(context).edit()
+                    .putString(KEY_TEMPLATES_JSON, serialize(current))
+                    .apply();
+        } catch (RuntimeException ignored) {
+        }
     }
 
     public static String serialize(List<MessageTemplate> list) {
         JSONArray arr = new JSONArray();
         if (list != null) {
             for (MessageTemplate t : list) {
+                if (t == null) continue;
                 try {
                     JSONObject obj = new JSONObject();
                     obj.put("id", t.id);

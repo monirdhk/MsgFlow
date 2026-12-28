@@ -144,4 +144,11 @@ public class CampaignRepository {
             if (onDone != null) executors.mainThread().execute(onDone);
         });
     }
+
+    public void assignSimIfUnassigned(long campaignId, int subId, String displayName, Callback<Integer> callback) {
+        executors.serialIO().execute(() -> {
+            int updated = campaignDao.assignSimIfUnassigned(campaignId, subId, displayName, System.currentTimeMillis());
+            if (callback != null) executors.mainThread().execute(() -> callback.onResult(updated));
+        });
+    }
 }

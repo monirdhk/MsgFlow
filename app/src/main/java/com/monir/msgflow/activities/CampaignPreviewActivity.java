@@ -56,6 +56,7 @@ public class CampaignPreviewActivity extends AppCompatActivity {
     private TextView tvScheduleSummary;
     private MaterialButton btnClearSchedule, btnSaveDraft;
     private long scheduledAtMillis = -1L;
+    private boolean isPersisting = false;
     private PreviewAdapter adapter;
     private ActivityResultLauncher<String[]> permLauncher;
 
@@ -74,7 +75,7 @@ public class CampaignPreviewActivity extends AppCompatActivity {
                 new ActivityResultContracts.RequestMultiplePermissions(),
                 result -> {
                     if (SimManager.hasRequiredSendingPermissions(this)) {
-                        showExplicitConfirmDialog();
+                        ensureSimSelectedAndConfirm();
                     } else {
                         ToastUtil.show(this, R.string.permission_denied_exit);
                     }
@@ -108,6 +109,7 @@ public class CampaignPreviewActivity extends AppCompatActivity {
         btnSaveDraft.setOnClickListener(v -> persistCampaign(false));
         findViewById(R.id.btn_confirm_start).setOnClickListener(v -> onStartClicked());
 
+        preselectSimIfUnset();
         updateScheduleUi();
         renderStats();
     }
@@ -214,7 +216,32 @@ public class CampaignPreviewActivity extends AppCompatActivity {
         adapter.setItems(draft.recipients);
     }
 
+    private void preselectSimIfUnset() {
+        if (draft == null || draft.selectedSimSubId >= 0 || !SimManager.hasPhoneStatePermission(this)) {
+            return;
+        }
+        List<SimManager.SimOption> sims = SimManager.getActiveSims(this);
+        if (sims.isEmpty()) return;
+        if (sims.size() == 1) {
+            applySelectedSim(sims.get(0));
+            return;
+        }
+        int defaultSubId = SettingManager.getDefaultSimSubId();
+        for (SimManager.SimOption sim : sims) {
+            if (sim.subscriptionId == defaultSubId) {
+                applySelectedSim(sim);
+                return;
+            }
+        }
+    }
+
+    private void applySelectedSim(SimManager.SimOption sim) {
+        draft.selectedSimSubId = sim.subscriptionId;
+        draft.selectedSimLabel = sim.label;
+    }
+
     private void onStartClicked() {
+        if (isPersisting || isFinishing() || isDestroyed()) return;
         int validCount = countValid();
         if (validCount == 0) {
             ToastUtil.show(this, "No valid recipients to send.");
@@ -237,14 +264,76 @@ public class CampaignPreviewActivity extends AppCompatActivity {
                     .show();
             return;
         }
-        if (!SimManager.isSubscriptionActive(this, draft.selectedSimSubId)) {
+        ensureSimSelectedAndConfirm();
+    }
+
+    private void ensureSimSelectedAndConfirm() {
+        if (draft == null || isFinishing() || isDestroyed()) return;
+        if (draft.selectedSimSubId >= 0) {
+            SimManager.SimOption active = SimManager.findBySubscriptionId(this, draft.selectedSimSubId);
+            if (active != null) {
+                if (TextUtils.isEmpty(draft.selectedSimLabel)) {
+                    draft.selectedSimLabel = active.label;
+                    renderStats();
+                }
+                showExplicitConfirmDialog();
+                return;
+            }
+            // Previously chosen SIM is no longer active; never silently switch — require explicit choice.
+            List<SimManager.SimOption> sims = SimManager.getActiveSims(this);
+            if (sims.isEmpty()) {
+                ToastUtil.show(this, R.string.error_no_sim);
+                return;
+            }
+            showSimPickerDialog(sims);
+            return;
+        }
+
+        // No SIM was selected yet (e.g. permissions were just granted in Preview).
+        List<SimManager.SimOption> sims = SimManager.getActiveSims(this);
+        if (sims.isEmpty()) {
             ToastUtil.show(this, R.string.error_no_sim);
             return;
         }
-        showExplicitConfirmDialog();
+        if (sims.size() == 1) {
+            applySelectedSim(sims.get(0));
+            renderStats();
+            showExplicitConfirmDialog();
+            return;
+        }
+        int defaultSubId = SettingManager.getDefaultSimSubId();
+        for (SimManager.SimOption sim : sims) {
+            if (sim.subscriptionId == defaultSubId) {
+                applySelectedSim(sim);
+                renderStats();
+                showExplicitConfirmDialog();
+                return;
+            }
+        }
+        showSimPickerDialog(sims);
+    }
+
+    private void showSimPickerDialog(List<SimManager.SimOption> sims) {
+        if (isFinishing() || isDestroyed() || sims.isEmpty()) return;
+        String[] labels = new String[sims.size()];
+        for (int i = 0; i < sims.size(); i++) {
+            labels[i] = sims.get(i).label;
+        }
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.select_sim_dialog_title)
+                .setItems(labels, (d, which) -> {
+                    if (which >= 0 && which < sims.size()) {
+                        applySelectedSim(sims.get(which));
+                        renderStats();
+                        showExplicitConfirmDialog();
+                    }
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
     }
 
     private void showExplicitConfirmDialog() {
+        if (isFinishing() || isDestroyed() || draft == null) return;
         int validCount = countValid();
         String msg = "Start sequential SMS campaign \"" + draft.campaignName + "\"?\n\n"
                 + "Valid recipients: " + validCount + "\n"
@@ -261,6 +350,7 @@ public class CampaignPreviewActivity extends AppCompatActivity {
     }
 
     private void persistCampaign(boolean startImmediately) {
+        if (isPersisting || draft == null) return;
         CampaignEntity campaign = new CampaignEntity();
         campaign.campaignName = draft.campaignName;
         campaign.messageMode = draft.messageMode;
@@ -289,6 +379,7 @@ public class CampaignPreviewActivity extends AppCompatActivity {
             return;
         }
 
+        isPersisting = true;
         repository.createCampaignWithQueue(campaign, queueItems, campaignId -> {
             if (!startImmediately && scheduledAtMillis > System.currentTimeMillis()) {
                 CampaignScheduleManager.schedule(this, campaignId, scheduledAtMillis);
@@ -297,7 +388,9 @@ public class CampaignPreviewActivity extends AppCompatActivity {
             }
             CampaignDraftHolder.clear();
             ImportSessionHolder.clearCampaignDraft();
-            onCampaignPersisted(campaignId, startImmediately);
+            if (!isDestroyed()) {
+                onCampaignPersisted(campaignId, startImmediately);
+            }
         });
     }
 
@@ -315,6 +408,9 @@ public class CampaignPreviewActivity extends AppCompatActivity {
     }
 
     private void editRecipient(int pos) {
+        if (isFinishing() || isDestroyed() || draft == null || pos < 0 || pos >= draft.recipients.size()) {
+            return;
+        }
         CampaignDraftHolder.DraftRecipient r = draft.recipients.get(pos);
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);

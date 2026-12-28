@@ -13,6 +13,7 @@ import com.monir.msgflow.data.SettingManager;
 import com.monir.msgflow.db.AppDatabase;
 import com.monir.msgflow.services.CampaignRecoveryManager;
 import com.monir.msgflow.util.AppExecutors;
+import com.monir.msgflow.util.CrashLogger;
 import com.monir.msgflow.util.LocaleUtils;
 
 /**
@@ -23,6 +24,7 @@ public class MsgFlowApp extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        CrashLogger.install(this);
         SettingManager.init(this);
         LocaleUtils.applyLocale();
         AppCompatDelegate.setDefaultNightMode(SettingManager.getDarkMode());

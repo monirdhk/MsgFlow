@@ -38,6 +38,7 @@ import com.monir.msgflow.data.Settings;
 import com.monir.msgflow.db.AppDatabase;
 import com.monir.msgflow.db.entity.CampaignEntity;
 import com.monir.msgflow.db.model.CampaignStatusCounts;
+import com.monir.msgflow.util.AppExecutors;
 
 /**
  * User-initiated foreground service executing a single campaign sequentially on one locked SIM.
@@ -78,32 +79,52 @@ public class CampaignSendingService extends Service {
         return ACTIVE_CAMPAIGN_ID.get();
     }
 
-    public static void startCampaign(Context context, long campaignId) {
+    public static boolean startCampaign(Context context, long campaignId) {
         Intent i = new Intent(context, CampaignSendingService.class);
         i.setAction(ACTION_START);
         i.putExtra(EXTRA_CAMPAIGN_ID, campaignId);
-        ContextCompat.startForegroundService(context, i);
+        try {
+            ContextCompat.startForegroundService(context, i);
+            return true;
+        } catch (RuntimeException e) {
+            Log.e(TAG, "Unable to start foreground sending service: " + e.getClass().getSimpleName());
+            return false;
+        }
     }
 
-    public static void resumeCampaign(Context context, long campaignId) {
+    public static boolean resumeCampaign(Context context, long campaignId) {
         Intent i = new Intent(context, CampaignSendingService.class);
         i.setAction(ACTION_RESUME);
         i.putExtra(EXTRA_CAMPAIGN_ID, campaignId);
-        ContextCompat.startForegroundService(context, i);
+        try {
+            ContextCompat.startForegroundService(context, i);
+            return true;
+        } catch (RuntimeException e) {
+            Log.e(TAG, "Unable to resume foreground sending service: " + e.getClass().getSimpleName());
+            return false;
+        }
     }
 
     public static void pauseCampaign(Context context, long campaignId) {
         Intent i = new Intent(context, CampaignSendingService.class);
         i.setAction(ACTION_PAUSE);
         i.putExtra(EXTRA_CAMPAIGN_ID, campaignId);
-        context.startService(i);
+        try {
+            context.startService(i);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Unable to deliver pause intent to service: " + e.getClass().getSimpleName());
+        }
     }
 
     public static void cancelCampaign(Context context, long campaignId) {
         Intent i = new Intent(context, CampaignSendingService.class);
         i.setAction(ACTION_CANCEL);
         i.putExtra(EXTRA_CAMPAIGN_ID, campaignId);
-        context.startService(i);
+        try {
+            context.startService(i);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Unable to deliver cancel intent to service: " + e.getClass().getSimpleName());
+        }
     }
 
     public static void ensureNotificationChannels(Context context) {
@@ -127,6 +148,7 @@ public class CampaignSendingService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
+        SettingManager.init(this);
         ensureNotificationChannels(this);
         notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         workerExecutor = Executors.newSingleThreadExecutor();
@@ -167,12 +189,22 @@ public class CampaignSendingService extends Service {
         }
 
         if (ACTION_START.equals(action) || ACTION_RESUME.equals(action)) {
-            if (campaignId <= 0) {
+            // Start foreground immediately to satisfy Android 8+/14+ FGS requirements even on invalid IDs.
+            if (!startForegroundCompat(buildSendingNotification(
+                    Math.max(1L, campaignId), "Preparing campaign…", 0, 0, 0, true))) {
+                if (campaignId > 0) {
+                    workerExecutor.execute(() -> AppDatabase.getInstance(this).campaignDao()
+                            .updateStatus(campaignId, CampaignEntity.STATUS_PAUSED,
+                                    getString(R.string.service_start_failed), System.currentTimeMillis()));
+                }
                 stopSelf();
                 return START_NOT_STICKY;
             }
-            // Start foreground immediately to satisfy Android 8+/14+ FGS requirements.
-            startForegroundCompat(buildSendingNotification(campaignId, "Preparing campaign…", 0, 0, 0, true));
+            if (campaignId <= 0) {
+                ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE);
+                stopSelf();
+                return START_NOT_STICKY;
+            }
 
             if (!RUNNING.compareAndSet(false, true)) {
                 Log.w(TAG, "Ignoring start request while campaign " + ACTIVE_CAMPAIGN_ID.get() + " is already active");
@@ -191,42 +223,44 @@ public class CampaignSendingService extends Service {
 
     private void executeCampaign(long campaignId) {
         AppDatabase db = AppDatabase.getInstance(this);
-        CampaignEntity campaign = db.campaignDao().getById(campaignId);
-        if (campaign == null) {
-            cleanupAndStop(campaignId, CampaignEntity.STATUS_FAILED, "Campaign not found", 0, 0, 0);
-            return;
-        }
-        activeCampaignName = campaign.campaignName;
-        lockedSimSubId = campaign.selectedSimSubscriptionId;
-
-        if (!SimManager.hasRequiredSendingPermissions(this)) {
-            String reason = "Missing SMS or Phone state permission";
-            db.campaignDao().updateStatus(campaignId, CampaignEntity.STATUS_PAUSED, reason, System.currentTimeMillis());
-            cleanupAndStop(campaignId, CampaignEntity.STATUS_PAUSED, reason, 0, 0, campaign.recipientCount);
-            return;
-        }
-
-        SmsDispatcher.AndroidSmsTransport transport = new SmsDispatcher.AndroidSmsTransport(this);
-        SmsQueueEngine engine = new SmsQueueEngine(
-                db,
-                transport,
-                subId -> SimManager.isSubscriptionActive(this, subId),
-                Settings.SMS_SEND_TIMEOUT_MS
-        );
-        engine.setBatchLimit(SettingManager.getBatchLimit());
-        activeEngine = engine;
-
-        registerStatusReceiver(engine);
-        registerSimWatcher();
-
-        CampaignStatusCounts initCounts = db.smsQueueDao().getCampaignCountsSync(campaignId);
-        int initRemaining = initCounts != null ? (initCounts.pending + initCounts.sending) : campaign.recipientCount;
-        int initSent = initCounts != null ? initCounts.sent : 0;
-        int initFailed = initCounts != null ? initCounts.failed : 0;
-        updateNotification(buildSendingNotification(campaignId, activeCampaignName, initSent, initFailed, initRemaining, false));
-
         final String[] finalState = {CampaignEntity.STATUS_PAUSED, null};
         try {
+            CampaignEntity campaign = db.campaignDao().getById(campaignId);
+            if (campaign == null) {
+                finalState[0] = CampaignEntity.STATUS_FAILED;
+                finalState[1] = "Campaign not found";
+                return;
+            }
+            activeCampaignName = campaign.campaignName;
+            lockedSimSubId = campaign.selectedSimSubscriptionId;
+
+            if (!SimManager.hasRequiredSendingPermissions(this)) {
+                String reason = "Missing SMS or Phone state permission";
+                db.campaignDao().updateStatus(campaignId, CampaignEntity.STATUS_PAUSED, reason, System.currentTimeMillis());
+                finalState[0] = CampaignEntity.STATUS_PAUSED;
+                finalState[1] = reason;
+                return;
+            }
+
+            SmsDispatcher.AndroidSmsTransport transport = new SmsDispatcher.AndroidSmsTransport(this);
+            SmsQueueEngine engine = new SmsQueueEngine(
+                    db,
+                    transport,
+                    subId -> SimManager.isSubscriptionActive(this, subId),
+                    Settings.SMS_SEND_TIMEOUT_MS
+            );
+            engine.setBatchLimit(SettingManager.getBatchLimit());
+            activeEngine = engine;
+
+            registerStatusReceiver(engine);
+            registerSimWatcher();
+
+            CampaignStatusCounts initCounts = db.smsQueueDao().getCampaignCountsSync(campaignId);
+            int initRemaining = initCounts != null ? (initCounts.pending + initCounts.sending) : campaign.recipientCount;
+            int initSent = initCounts != null ? initCounts.sent : 0;
+            int initFailed = initCounts != null ? initCounts.failed : 0;
+            updateNotification(buildSendingNotification(campaignId, activeCampaignName, initSent, initFailed, initRemaining, false));
+
             engine.runCampaignBlocking(campaignId, new SmsQueueEngine.EngineListener() {
                 @Override
                 public void onProgress(long cId, String cName, int sent, int failed, int remaining, boolean paused) {
@@ -244,14 +278,25 @@ public class CampaignSendingService extends Service {
         } catch (Throwable t) {
             Log.e(TAG, "Unexpected error in sending loop", t);
             String reason = "Unexpected sending error — paused safely for review";
-            db.campaignDao().updateStatus(campaignId, CampaignEntity.STATUS_PAUSED, reason, System.currentTimeMillis());
+            try {
+                db.campaignDao().updateStatus(campaignId, CampaignEntity.STATUS_PAUSED, reason, System.currentTimeMillis());
+            } catch (Throwable ignored) {
+            }
             finalState[0] = CampaignEntity.STATUS_PAUSED;
             finalState[1] = reason;
         } finally {
-            CampaignStatusCounts endCounts = db.smsQueueDao().getCampaignCountsSync(campaignId);
-            int sent = endCounts != null ? endCounts.sent : 0;
-            int failed = endCounts != null ? endCounts.failed : 0;
-            int remaining = endCounts != null ? (endCounts.pending + endCounts.sending) : 0;
+            int sent = 0;
+            int failed = 0;
+            int remaining = 0;
+            try {
+                CampaignStatusCounts endCounts = db.smsQueueDao().getCampaignCountsSync(campaignId);
+                if (endCounts != null) {
+                    sent = endCounts.sent;
+                    failed = endCounts.failed;
+                    remaining = endCounts.pending + endCounts.sending;
+                }
+            } catch (Throwable ignored) {
+            }
             unregisterSimWatcher();
             unregisterStatusReceiver();
             activeEngine = null;
@@ -268,7 +313,7 @@ public class CampaignSendingService extends Service {
 
             @Override
             public void onDeliveryResult(long smsId, boolean allPartsDelivered) {
-                workerExecutor.execute(() -> engine.onDeliveryResult(smsId, allPartsDelivered));
+                AppExecutors.getInstance().serialIO().execute(() -> engine.onDeliveryResult(smsId, allPartsDelivered));
             }
         }, engine.getSessionToken());
 
@@ -291,25 +336,31 @@ public class CampaignSendingService extends Service {
 
     private void registerSimWatcher() {
         if (!SimManager.hasPhoneStatePermission(this)) return;
-        try {
-            subscriptionManager = (SubscriptionManager) getSystemService(Context.TELEPHONY_SUBSCRIPTION_SERVICE);
-            if (subscriptionManager == null) return;
-            simChangedListener = new SubscriptionManager.OnSubscriptionsChangedListener() {
-                @Override
-                public void onSubscriptionsChanged() {
-                    if (lockedSimSubId >= 0 && activeEngine != null
-                            && !SimManager.isSubscriptionActive(CampaignSendingService.this, lockedSimSubId)) {
-                        activeEngine.requestPause(SmsQueueEngine.PAUSE_REASON_SIM_UNAVAILABLE);
-                    }
+        AppExecutors.getInstance().mainThread().execute(() -> {
+            if (activeEngine == null) return;
+            try {
+                SubscriptionManager sm = (SubscriptionManager) getSystemService(Context.TELEPHONY_SUBSCRIPTION_SERVICE);
+                if (sm == null) return;
+                SubscriptionManager.OnSubscriptionsChangedListener listener =
+                        new SubscriptionManager.OnSubscriptionsChangedListener() {
+                            @Override
+                            public void onSubscriptionsChanged() {
+                                if (lockedSimSubId >= 0 && activeEngine != null
+                                        && !SimManager.isSubscriptionActive(CampaignSendingService.this, lockedSimSubId)) {
+                                    activeEngine.requestPause(SmsQueueEngine.PAUSE_REASON_SIM_UNAVAILABLE);
+                                }
+                            }
+                        };
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+                    sm.addOnSubscriptionsChangedListener(ContextCompat.getMainExecutor(this), listener);
+                } else {
+                    addSubscriptionsChangedListenerLegacy(sm, listener);
                 }
-            };
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
-                subscriptionManager.addOnSubscriptionsChangedListener(ContextCompat.getMainExecutor(this), simChangedListener);
-            } else {
-                addSubscriptionsChangedListenerLegacy(subscriptionManager, simChangedListener);
+                subscriptionManager = sm;
+                simChangedListener = listener;
+            } catch (RuntimeException ignored) {
             }
-        } catch (RuntimeException ignored) {
-        }
+        });
     }
 
     @SuppressWarnings("deprecation")
@@ -319,19 +370,27 @@ public class CampaignSendingService extends Service {
     }
 
     private void unregisterSimWatcher() {
-        if (subscriptionManager != null && simChangedListener != null) {
-            try {
-                subscriptionManager.removeOnSubscriptionsChangedListener(simChangedListener);
-            } catch (RuntimeException ignored) {
+        AppExecutors.getInstance().mainThread().execute(() -> {
+            if (subscriptionManager != null && simChangedListener != null) {
+                try {
+                    subscriptionManager.removeOnSubscriptionsChangedListener(simChangedListener);
+                } catch (RuntimeException ignored) {
+                }
             }
-        }
-        simChangedListener = null;
+            simChangedListener = null;
+        });
     }
 
-    private void startForegroundCompat(Notification notification) {
+    private boolean startForegroundCompat(Notification notification) {
         int fgsType = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
                 ? ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC : 0;
-        ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, fgsType);
+        try {
+            ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, fgsType);
+            return true;
+        } catch (RuntimeException e) {
+            Log.e(TAG, "startForeground failed: " + e.getClass().getSimpleName());
+            return false;
+        }
     }
 
     private void updateNotification(Notification notification) {

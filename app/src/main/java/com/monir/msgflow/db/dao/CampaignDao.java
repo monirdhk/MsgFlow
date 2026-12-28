@@ -56,4 +56,8 @@ public interface CampaignDao {
 
     @Query("UPDATE campaigns SET campaignStatus = 'PAUSED', pauseReason = :reason, updatedAt = :now WHERE campaignStatus = 'RUNNING'")
     int pauseAllRunning(String reason, long now);
+
+    @Query("UPDATE campaigns SET selectedSimSubscriptionId = :subId, selectedSimDisplayName = :displayName, updatedAt = :now " +
+            "WHERE campaignId = :campaignId AND selectedSimSubscriptionId < 0")
+    int assignSimIfUnassigned(long campaignId, int subId, String displayName, long now);
 }

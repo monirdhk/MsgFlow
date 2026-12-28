@@ -53,14 +53,20 @@ public final class SmsDispatcher {
                 final SmsManager manager;
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     SmsManager defaultMgr = appContext.getSystemService(SmsManager.class);
-                    manager = defaultMgr.createForSubscriptionId(subId);
+                    manager = defaultMgr != null
+                            ? defaultMgr.createForSubscriptionId(subId)
+                            : SmsManager.getSmsManagerForSubscriptionId(subId);
                 } else {
                     manager = SmsManager.getSmsManagerForSubscriptionId(subId);
+                }
+                if (manager == null) {
+                    Log.e(TAG, "SmsManager unavailable for smsId=" + smsId);
+                    return false;
                 }
 
                 int flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
                 ArrayList<String> parts = manager.divideMessage(messageBody);
-                int totalParts = Math.max(1, parts.size());
+                int totalParts = parts != null ? Math.max(1, parts.size()) : 1;
 
                 if (totalParts > 1) {
                     ArrayList<PendingIntent> sentIntents = new ArrayList<>(totalParts);

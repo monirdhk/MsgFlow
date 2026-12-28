@@ -460,14 +460,24 @@ public class SettingFrag extends Fragment {
     private void exportRedactedLogs() {
         Context ctx = requireContext();
         try {
-            int pid = android.os.Process.myPid();
-            Process proc = Runtime.getRuntime().exec("logcat -d --pid=" + pid);
             StringBuilder buffer = new StringBuilder();
-            try (BufferedReader reader = new BufferedReader(new InputStreamReader(proc.getInputStream(), StandardCharsets.UTF_8))) {
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    buffer.append(BD_PHONE_PATTERN.matcher(line).replaceAll("[REDACTED_PHONE]")).append('\n');
+            String lastCrash = com.monir.msgflow.util.CrashLogger.readLastCrash(ctx);
+            if (!TextUtils.isEmpty(lastCrash)) {
+                buffer.append(lastCrash).append("\n\n");
+            }
+            buffer.append("=== CURRENT SESSION LOGCAT ===\n");
+            try {
+                int pid = android.os.Process.myPid();
+                Process proc = Runtime.getRuntime().exec(new String[]{"logcat", "-d", "--pid=" + pid});
+                try (BufferedReader reader = new BufferedReader(new InputStreamReader(proc.getInputStream(), StandardCharsets.UTF_8))) {
+                    String line;
+                    while ((line = reader.readLine()) != null) {
+                        buffer.append(com.monir.msgflow.util.CrashLogger.redactSensitive(
+                                BD_PHONE_PATTERN.matcher(line).replaceAll("[REDACTED_PHONE]"))).append('\n');
+                    }
                 }
+            } catch (Exception logcatErr) {
+                buffer.append("(logcat unavailable: ").append(logcatErr.getClass().getSimpleName()).append(")\n");
             }
             File outFile = new File(ctx.getCacheDir(), "msgflow_debug_log.txt");
             try (FileOutputStream fos = new FileOutputStream(outFile)) {
