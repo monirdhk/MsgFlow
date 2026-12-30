@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<!--
+  Copyright (C) 2026 Monir Hossain / MsgFlow contributors
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+-->
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MsgFlow — Offline-First Smart SMS &amp; Contact Manager for Android</title>
+  <meta
+    name="description"
+    content="MsgFlow is an open-source, offline-first Smart SMS &amp; Contact Management Android app with zero INTERNET permission, Excel/ODS/CSV import, single-SIM sequential sending, and English &amp; বাংলা support."
+  />
+  <meta name="theme-color" content="#1565C0" />
+  <link rel="canonical" href="https://monirdhk.github.io/MsgFlow/" />
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="MsgFlow — Import. Organize. Send — completely offline." />
+  <meta
+    property="og:description"
+    content="Open-source Android Smart SMS &amp; Contact Manager with zero INTERNET permission, Excel/ODS/CSV import, custom lists, single-SIM sequential sending, and bilingual English/বাংলা UI."
+  />
+  <meta property="og:url" content="https://monirdhk.github.io/MsgFlow/" />
+  <meta property="og:image" content="https://monirdhk.github.io/MsgFlow/assets/logo.png" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="MsgFlow — Offline-First Smart SMS Manager" />
+  <meta name="twitter:description" content="Zero INTERNET permission. Excel/ODS/CSV import, single-SIM sequential SMS queue, English &amp; বাংলা (GPL-3.0)." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-i18n="skip_to_content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#hero" id="brand-home">
+        <img src="assets/logo.png" alt="MsgFlow logo" width="34" height="34" />
+        <span>MsgFlow</span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary navigation">
+        <a href="#features" id="nav-features" data-i18n="nav_features">Features</a>
+        <a href="#how-it-works" id="nav-workflow" data-i18n="nav_workflow">How It Works</a>
+        <a href="#privacy" id="nav-privacy" data-i18n="nav_privacy">Privacy</a>
+        <a href="#install" id="nav-install" data-i18n="nav_install">Install</a>
+        <a href="#faq" id="nav-faq" data-i18n="nav_faq">FAQ</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="ctrl-btn" id="btn-lang-toggle" aria-label="Switch language">বাংলা</button>
+        <button type="button" class="ctrl-btn ctrl-icon-btn" id="btn-theme-toggle" data-i18n-aria="theme_toggle_label" aria-label="Toggle color theme">
+          <svg id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+          <svg id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+        </button>
+        <a
+          class="btn btn-primary btn-sm header-cta"
+          id="btn-header-download"
+          href="https://github.com/monirdhk/MsgFlow/releases/latest"
+          data-i18n="header_download"
+        >Download APK</a>
+        <button
+          type="button"
+          class="ctrl-btn ctrl-icon-btn menu-toggle"
+          id="btn-menu-toggle"
+          data-i18n-aria="menu_toggle_label"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          aria-controls="mobile-nav"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation">
+    <div class="mobile-nav-links">
+      <a href="#features" data-i18n="nav_features">Features</a>
+      <a href="#how-it-works" data-i18n="nav_workflow">How It Works</a>
+      <a href="#privacy" data-i18n="nav_privacy">Privacy</a>
+      <a href="#install" data-i18n="nav_install">Install</a>
+      <a href="#faq" data-i18n="nav_faq">FAQ</a>
+      <a href="https://github.com/monirdhk/MsgFlow/releases/latest" data-i18n="header_download">Download APK</a>
+    </div>
+  </nav>
+
+  <main id="main-content">
+    <!-- Hero -->
+    <section class="hero" id="hero">
+      <div class="container hero-grid">
+        <div>
+          <p class="hero-kicker" data-i18n="hero_kicker">Open-Source Android App · GPL-3.0</p>
+          <h1 class="hero-title" data-i18n="hero_title">Import. Organize. Send — completely offline.</h1>
+          <p class="hero-desc" data-i18n="hero_desc">
+            MsgFlow is a standalone Smart SMS and Contact Management Android app that sends personalized messages directly from your device's SIM card, one by one — with zero INTERNET permission, no cloud relays, and full English &amp; বাংলা support.
+          </p>
+
+          <div class="hero-cta">
+            <a
+              class="btn btn-primary"
+              id="btn-hero-download"
+              href="https://github.com/monirdhk/MsgFlow/releases/latest"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12m0 0-4-4m4 4 4-4" />
+                <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+              </svg>
+              <span data-i18n="hero_cta_download">Download Latest APK</span>
+            </a>
+            <a
+              class="btn btn-secondary"
+              id="btn-hero-github"
+              href="https://github.com/monirdhk/MsgFlow"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" />
+              </svg>
+              <span data-i18n="hero_cta_github">View Source on GitHub</span>
+            </a>
+          </div>
+
+          <ul class="hero-facts">
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+              <span data-i18n="hero_fact_android">Android 8.0+ (API 26–35)</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+              <span data-i18n="hero_fact_offline">Zero INTERNET permission</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+              <span data-i18n="hero_fact_bilingual">English &amp; বাংলা UI</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+              <span data-i18n="hero_fact_license">Free &amp; open-source (GPL-3.0)</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Interactive 3-Tab Preview -->
+        <div class="preview-stage">
+          <div class="preview-tabs" role="tablist" aria-label="App screen preview">
+            <button type="button" class="preview-tab is-active" id="tab-compose" role="tab" aria-selected="true" aria-controls="panel-compose" data-target="panel-compose" data-i18n="tab_compose">Compose</button>
+            <button type="button" class="preview-tab" id="tab-sending" role="tab" aria-selected="false" aria-controls="panel-sending" data-target="panel-sending" data-i18n="tab_sending">Sending</button>
+            <button type="button" class="preview-tab" id="tab-import" role="tab" aria-selected="false" aria-controls="panel-import" data-target="panel-import" data-i18n="tab_import">Import</button>
+          </div>
+
+          <div class="phone-shell" aria-live="polite">
+            <div class="phone-screen">
+              <div class="phone-topbar">
+                <span class="phone-topbar-title">
+                  <img src="assets/logo.png" alt="" width="22" height="22" />
+                  MsgFlow
+                </span>
+                <span class="phone-offline-tag" data-i18n="mock_offline_badge">OFFLINE</span>
+              </div>
+
+              <!-- Compose Panel -->
+              <div class="phone-panel is-active" id="panel-compose" role="tabpanel" aria-labelledby="tab-compose">
+                <div>
+                  <p class="mock-label" data-i18n="mock_template_label">Message template</p>
+                  <div class="mock-field mock-field-mono">আসসালামু আলাইকুম {name}, আপনার বকেয়া {amount} নিশ্চিত করা হয়েছে।</div>
+                </div>
+                <div>
+                  <p class="mock-label" data-i18n="mock_preview_label">Live preview · Rahim</p>
+                  <div class="mock-preview-bubble" data-i18n="mock_preview_body">আসসালামু আলাইকুম Rahim, আপনার বকেয়া ৳500 নিশ্চিত করা হয়েছে।</div>
+                </div>
+                <div class="mock-meta-row">
+                  <span class="mock-chip mock-chip-blue" data-i18n="mock_sim_chip">SIM 1 · GP</span>
+                  <span class="mock-chip mock-chip-teal" data-i18n="mock_seg_chip">1 UCS-2 SMS</span>
+                </div>
+                <div class="mock-foot-note"><code>{name}</code> · <code>{phone}</code> · <code>{amount}</code> · <code>{notes}</code></div>
+              </div>
+
+              <!-- Sending Panel -->
+              <div class="phone-panel" id="panel-sending" role="tabpanel" aria-labelledby="tab-sending">
+                <div>
+                  <div class="mock-meta-row" style="margin-bottom:6px">
+                    <span class="mock-label" style="margin:0;white-space:nowrap" data-i18n="mock_queue_label">Sequential queue</span>
+                    <strong style="font-size:0.76rem;font-family:var(--font-mono);white-space:nowrap" data-i18n="mock_queue_status">Running (34 / 50)</strong>
+                  </div>
+                  <div class="mock-progress-track">
+                    <div class="mock-progress-fill"></div>
+                  </div>
+                </div>
+                <div class="mock-list">
+                  <div class="mock-row">
+                    <div class="mock-row-main">
+                      <div class="mock-row-name">Rahim Uddin</div>
+                      <div class="mock-row-sub">01712345678</div>
+                    </div>
+                    <span class="mock-chip mock-chip-green" data-i18n="mock_status_delivered">DELIVERED</span>
+                  </div>
+                  <div class="mock-row">
+                    <div class="mock-row-main">
+                      <div class="mock-row-name">Fatema Begum</div>
+                      <div class="mock-row-sub">01812345679</div>
+                    </div>
+                    <span class="mock-chip mock-chip-blue" data-i18n="mock_status_sent">SENT</span>
+                  </div>
+                  <div class="mock-row">
+                    <div class="mock-row-main">
+                      <div class="mock-row-name">Karim Hossain</div>
+                      <div class="mock-row-sub">01912345680</div>
+                    </div>
+                    <span class="mock-chip mock-chip-amber" data-i18n="mock_status_pending">PENDING</span>
+                  </div>
+                </div>
+                <div class="mock-foot-note" data-i18n="mock_queue_note">Locked to SIM 1. Auto-pauses if SIM is removed or batch limit is reached.</div>
+              </div>
+
+              <!-- Import Panel -->
+              <div class="phone-panel" id="panel-import" role="tabpanel" aria-labelledby="tab-import">
+                <div class="mock-meta-row">
+                  <span class="mock-label" style="margin:0" data-i18n="mock_import_label">contacts_sample.csv · 3 rows mapped</span>
+                  <span class="mock-chip mock-chip-green" data-i18n="mock_import_zero_chip">017… preserved</span>
+                </div>
+                <div class="mock-list">
+                  <div class="mock-table-row">
+                    <strong>Rahim Uddin</strong>
+                    <span class="num">01712345678</span>
+                    <span class="note">Accounts · Dhaka</span>
+                  </div>
+                  <div class="mock-table-row">
+                    <strong>Fatema Begum</strong>
+                    <span class="num">01812345679</span>
+                    <span class="note">Operations · Chattogram</span>
+                  </div>
+                  <div class="mock-table-row">
+                    <strong>করিম হোসেন</strong>
+                    <span class="num">01912345680</span>
+                    <span class="note">Bangla UTF-8 · Verified</span>
+                  </div>
+                </div>
+                <div class="mock-foot-note" data-i18n="mock_import_note">Preview and edit before queueing. MsgFlow never auto-sends after import.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Capabilities -->
+    <section class="section section-band" id="features">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker" data-i18n="features_kicker">Capabilities</p>
+          <h2 class="section-title" data-i18n="features_title">Built for reliable, offline SMS campaigns</h2>
+          <p class="section-sub" data-i18n="features_sub">
+            Everything runs locally on your phone inside a Room SQLite database — fast, predictable, and transparent.
+          </p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <path d="M14 2v6h6" />
+                <path d="M8 13h8M8 17h8M12 11v8" />
+              </svg>
+            </div>
+            <h3 data-i18n="feat_1_title">Excel, ODS &amp; CSV Import</h3>
+            <p data-i18n="feat_1_desc">
+              Import .xls, .xlsx, .ods, and .csv files up to 5,000 rows (50 MB) with Bangla UTF-8 support, automatic column mapping, scientific-notation guards, and inline preview editing.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+            </div>
+            <h3 data-i18n="feat_2_title">Contacts &amp; Custom Lists</h3>
+            <p data-i18n="feat_2_desc">
+              Store phone numbers safely as strings to preserve leading zeros (013–019). Add single contacts via Android's ACTION_PICK picker with zero READ_CONTACTS permission, organize unlimited lists, merge without duplicates, and export CSV/XLSX.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                <path d="M8 9h8M8 13h5" />
+              </svg>
+            </div>
+            <h3 data-i18n="feat_3_title">5-Source Campaigns &amp; Templates</h3>
+            <p data-i18n="feat_3_desc">
+              Launch from All Contacts, Contact Lists, Selected Contacts, Paste Numbers (comma, newline, or Bangla digits), or Spreadsheet Import. Reuse saved templates, estimate GSM-7 / UCS-2 segments and SMS cost, and schedule offline reminders.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="6" y="3" width="12" height="18" rx="2" />
+                <path d="M10 8h4M10 12h4M10 16h2" />
+              </svg>
+            </div>
+            <h3 data-i18n="feat_4_title">Single-SIM Sequential Sending</h3>
+            <p data-i18n="feat_4_desc">
+              Sends strictly one SMS at a time with configurable delay, randomization, and auto-pause batch limits. Locks to one SIM, tracks SMS_SENT separately from SMS_DELIVERED, and never silently switches SIMs.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+            </div>
+            <h3 data-i18n="feat_5_title">Safe Recovery &amp; Selective Retry</h3>
+            <p data-i18n="feat_5_desc">
+              Runs inside a dataSync foreground service with Pause/Resume notification actions. After a reboot or interruption, SENDING entries become UNKNOWN and campaigns pause safely — never auto-resending duplicates. Retry FAILED rows only.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+                <path d="M8 7h8M8 11h6" />
+              </svg>
+            </div>
+            <h3 data-i18n="feat_6_title">Reports, Logs &amp; Offline Backup</h3>
+            <p data-i18n="feat_6_desc">
+              Switch between English and বাংলা instantly, filter live queue + history (Sent, Failed, Pending, Unknown), export CSV or multi-sheet XLSX reports, share phone-redacted debug logs, and back up/restore the WAL-checkpointed SQLite database.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="section" id="how-it-works">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker" data-i18n="workflow_kicker">How It Works</p>
+          <h2 class="section-title" data-i18n="workflow_title">Four clear steps from list to sent</h2>
+          <p class="section-sub" data-i18n="workflow_sub">
+            Every campaign requires explicit preview and confirmation so nothing ever sends by accident.
+          </p>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <span class="step-num">01</span>
+            <h3 data-i18n="step_1_title">Import or Select</h3>
+            <p data-i18n="step_1_desc">Load a spreadsheet, paste mixed numbers, pick from Contacts, or select a custom list.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">02</span>
+            <h3 data-i18n="step_2_title">Compose &amp; Preview</h3>
+            <p data-i18n="step_2_desc">Write one template with {name} variables or use individual messages per row with live segment and cost preview.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">03</span>
+            <h3 data-i18n="step_3_title">Lock SIM &amp; Confirm</h3>
+            <p data-i18n="step_3_desc">Choose a specific SIM slot, check skipped duplicates or invalid numbers, and tap Start Campaign.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">04</span>
+            <h3 data-i18n="step_4_title">Track &amp; Export</h3>
+            <p data-i18n="step_4_desc">Monitor live progress from the notification or detail screen, retry only failed rows, and export CSV/XLSX reports.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Privacy & Permissions -->
+    <section class="section section-band" id="privacy">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker" data-i18n="privacy_kicker">Privacy &amp; Permissions</p>
+          <h2 class="section-title" data-i18n="privacy_title">Zero INTERNET permission. Your contacts never leave your device.</h2>
+          <p class="section-sub" data-i18n="privacy_sub">
+            Every release build is verified in CI to confirm android.permission.INTERNET is completely absent from the merged Android manifest.
+          </p>
+        </div>
+
+        <div class="privacy-layout">
+          <div class="table-card">
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col" data-i18n="perm_col_name">Permission</th>
+                    <th scope="col" data-i18n="perm_col_purpose">Why it is needed</th>
+                    <th scope="col" data-i18n="perm_col_when">Requested</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>SEND_SMS</code></td>
+                    <td data-i18n="perm_send_sms">Submit queued SMS messages directly through Android's SmsManager.</td>
+                    <td data-i18n="perm_when_send">Runtime (at send)</td>
+                  </tr>
+                  <tr>
+                    <td><code>READ_PHONE_STATE</code></td>
+                    <td data-i18n="perm_phone_state">Detect active SIM subscriptions so sending stays locked to your chosen SIM.</td>
+                    <td data-i18n="perm_when_sim">Runtime (at SIM pick)</td>
+                  </tr>
+                  <tr>
+                    <td><code>POST_NOTIFICATIONS</code></td>
+                    <td data-i18n="perm_notifications">Show sending progress, Pause/Resume controls, and scheduled reminder alerts.</td>
+                    <td data-i18n="perm_when_notif">Runtime (API 33+)</td>
+                  </tr>
+                  <tr>
+                    <td><code>FOREGROUND_SERVICE_DATA_SYNC</code></td>
+                    <td data-i18n="perm_fgs">Keep a user-initiated campaign running safely when switching apps.</td>
+                    <td data-i18n="perm_when_install">Install-time</td>
+                  </tr>
+                  <tr>
+                    <td><code>RECEIVE_BOOT_COMPLETED</code></td>
+                    <td data-i18n="perm_boot">Pause interrupted campaigns after reboot and reschedule reminder alarms (never auto-sends).</td>
+                    <td data-i18n="perm_when_install">Install-time</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <aside class="never-card">
+            <h3 data-i18n="never_title">Permissions never requested</h3>
+            <p data-i18n="never_sub">
+              No analytics, no ads, no cloud sync, and no external storage dumps — imports and backups use Android's Storage Access Framework.
+            </p>
+            <ul class="perm-list">
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                <code>INTERNET</code>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                <code>READ_SMS</code>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                <code>RECEIVE_SMS</code> / <code>RECEIVE_MMS</code>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                <code>READ_CONTACTS</code>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                <code>WRITE_EXTERNAL_STORAGE</code>
+              </li>
+            </ul>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Install & Technical Specs -->
+    <section class="section" id="install">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker" data-i18n="install_kicker">Download &amp; Specs</p>
+          <h2 class="section-title" data-i18n="install_title">Install on Android 8.0 or newer</h2>
+          <p class="section-sub" data-i18n="install_sub">
+            Download the universal signed APK directly from GitHub Releases and verify its checksum anytime.
+          </p>
+        </div>
+
+        <div class="install-layout">
+          <div class="install-box">
+            <h3 data-i18n="install_box_title">Latest Release</h3>
+            <div class="release-meta-strip">
+              <span><span data-i18n="release_label_version">Version</span>: <strong id="release-version">v1.0.0</strong></span>
+              <span><span data-i18n="release_label_published">Published</span>: <strong id="release-date">—</strong></span>
+              <span><span data-i18n="release_label_size">APK Size</span>: <strong id="release-size" data-i18n="release_size_fallback">Universal APK</strong></span>
+            </div>
+
+            <ol class="install-steps">
+              <li data-i18n="install_step_1">Download the MsgFlow universal .apk from the button below.</li>
+              <li data-i18n="install_step_2">Open the downloaded file on your Android device and allow installation from unknown apps if prompted.</li>
+              <li data-i18n="install_step_3">Grant SMS, Phone, and Notification permissions only when you start sending a campaign.</li>
+            </ol>
+
+            <div class="install-actions">
+              <a
+                class="btn btn-primary"
+                id="btn-install-download"
+                href="https://github.com/monirdhk/MsgFlow/releases/latest"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3v12m0 0-4-4m4 4 4-4" />
+                  <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+                </svg>
+                <span data-i18n="install_btn_apk">Download Universal APK</span>
+              </a>
+              <a
+                class="btn btn-secondary"
+                id="btn-install-releases"
+                href="https://github.com/monirdhk/MsgFlow/releases"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-i18n="install_btn_releases"
+              >All Releases &amp; SHA-256</a>
+            </div>
+
+            <div class="sample-links">
+              <a href="https://github.com/monirdhk/MsgFlow/blob/main/sample-templates/contacts_sample.csv" target="_blank" rel="noopener noreferrer">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+                <span data-i18n="sample_contacts">contacts_sample.csv</span>
+              </a>
+              <a href="https://github.com/monirdhk/MsgFlow/blob/main/sample-templates/campaign_sample.csv" target="_blank" rel="noopener noreferrer">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+                <span data-i18n="sample_campaign">campaign_sample.csv</span>
+              </a>
+            </div>
+
+            <p class="install-note" data-i18n="install_note">
+              Signing note: Releases built with an ephemeral CI key may require backing up your database (Settings → Backup Database) and uninstalling the older APK before installing a newer build signed with a different key.
+            </p>
+          </div>
+
+          <div class="table-card">
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th colspan="2" scope="col" data-i18n="specs_title">Technical Specifications</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td data-i18n="spec_package">Package ID</td>
+                    <td><code>com.monir.msgflow</code></td>
+                  </tr>
+                  <tr>
+                    <td data-i18n="spec_version">Target / Min SDK</td>
+                    <td><strong>API 35 / API 26 (Android 8.0+)</strong></td>
+                  </tr>
+                  <tr>
+                    <td data-i18n="spec_stack">Language &amp; UI</td>
+                    <td>Java 17 · AndroidX Views · Material 3</td>
+                  </tr>
+                  <tr>
+                    <td data-i18n="spec_db">Local Database</td>
+                    <td>Room SQLite (WAL mode)</td>
+                  </tr>
+                  <tr>
+                    <td data-i18n="spec_excel">Spreadsheet Engine</td>
+                    <td>Apache POI 5.2.3 (XLS/XLSX) · ODS · CSV</td>
+                  </tr>
+                  <tr>
+                    <td data-i18n="spec_langs">Localization</td>
+                    <td>English &amp; বাংলা (Bengali)</td>
+                  </tr>
+                  <tr>
+                    <td data-i18n="spec_license">License</td>
+                    <td>GNU GPL v3.0 or later</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section section-band" id="faq">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker" data-i18n="faq_kicker">FAQ</p>
+          <h2 class="section-title" data-i18n="faq_title">Common questions</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary id="faq-q-1" data-i18n="faq_1_q">Does MsgFlow upload my contacts or SMS messages anywhere?</summary>
+            <div class="faq-body">
+              <p data-i18n="faq_1_a">
+                No. MsgFlow does not even declare android.permission.INTERNET. All contacts, templates, queues, history, and backups stay strictly on your device.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary id="faq-q-2" data-i18n="faq_2_q">Why might Google Play Protect show a warning on a sideloaded APK?</summary>
+            <div class="faq-body">
+              <p data-i18n="faq_2_a">
+                Apps distributed outside the Play Store that request SEND_SMS and READ_PHONE_STATE — especially when signed with a temporary CI key — can trigger automated Play Protect warnings even when completely offline and open source. You can inspect the full source code and CI logs on GitHub and verify the release SHA-256 checksum.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary id="faq-q-3" data-i18n="faq_3_q">How does MsgFlow keep Bangladeshi mobile numbers like 017… from losing the leading zero?</summary>
+            <div class="faq-body">
+              <p data-i18n="faq_3_a">
+                All phone numbers are stored as text strings in Room SQLite, not numbers. During spreadsheet import, Apache POI uses NumberToTextConverter to avoid scientific notation and restores missing leading zeros for standard 10-digit Bangladeshi numbers.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary id="faq-q-4" data-i18n="faq_4_q">What happens if my phone restarts or my SIM card is removed mid-campaign?</summary>
+            <div class="faq-body">
+              <p data-i18n="faq_4_a">
+                If the locked SIM disappears, MsgFlow immediately pauses instead of switching to the other SIM. After a reboot or app crash, any in-flight SENDING row is marked UNKNOWN and the campaign stays PAUSED so duplicate messages are never auto-resent.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary id="faq-q-5" data-i18n="faq_5_q">How do I back up my data or update safely?</summary>
+            <div class="faq-body">
+              <p data-i18n="faq_5_a">
+                Open Settings → Backup Database to export a WAL-checkpointed SQLite backup file via Android's file picker. After installing an update, restore it anytime from Settings → Restore Database.
+              </p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="#hero">
+            <img src="assets/logo.png" alt="MsgFlow logo" width="32" height="32" />
+            <span>MsgFlow</span>
+          </a>
+          <p data-i18n="footer_tagline">
+            Offline-first Smart SMS &amp; Contact Management for Android. Zero internet, full control, open source.
+          </p>
+        </div>
+
+        <div class="footer-cols">
+          <div class="footer-col">
+            <h4 data-i18n="footer_col_project">Project</h4>
+            <ul>
+              <li><a href="https://github.com/monirdhk/MsgFlow" target="_blank" rel="noopener noreferrer" data-i18n="footer_link_repo">GitHub Repository</a></li>
+              <li><a href="https://github.com/monirdhk/MsgFlow/releases" target="_blank" rel="noopener noreferrer" data-i18n="footer_link_releases">Releases</a></li>
+              <li><a href="https://github.com/monirdhk/MsgFlow/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" data-i18n="footer_link_changelog">Changelog</a></li>
+              <li><a href="https://github.com/monirdhk/MsgFlow/issues" target="_blank" rel="noopener noreferrer" data-i18n="footer_link_issues">Report an Issue</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h4 data-i18n="footer_col_docs">Documentation</h4>
+            <ul>
+              <li><a href="https://github.com/monirdhk/MsgFlow/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noopener noreferrer" data-i18n="footer_link_arch">Architecture</a></li>
+              <li><a href="https://github.com/monirdhk/MsgFlow/blob/main/docs/DATABASE_SCHEMA.md" target="_blank" rel="noopener noreferrer" data-i18n="footer_link_schema">Database Schema</a></li>
+              <li><a href="https://github.com/monirdhk/MsgFlow/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer" data-i18n="footer_link_security">Security Policy</a></li>
+              <li><a href="https://github.com/monirdhk/MsgFlow/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" data-i18n="footer_link_license">GPL-3.0 License</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span data-i18n="footer_copy">© 2026 Monir Hossain / MsgFlow contributors.</span>
+        <span data-i18n="footer_gpl">Licensed under GNU GPL v3.0 or later.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
