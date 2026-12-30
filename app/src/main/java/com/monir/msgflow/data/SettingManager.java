@@ -19,6 +19,8 @@ import android.content.SharedPreferences;
 
 import androidx.appcompat.app.AppCompatDelegate;
 
+import java.util.Locale;
+
 /**
  * Local SharedPreferences wrapper storing MsgFlow user preferences.
  */
@@ -28,6 +30,7 @@ public final class SettingManager {
     private static final String KEY_SEND_DELAY = "send_delay_ms";
     private static final String KEY_RANDOMIZE_DELAY = "randomize_delay";
     private static final String KEY_SMS_RATE = "sms_rate";
+    private static final String KEY_SMS_CURRENCY = "sms_currency";
     private static final String KEY_LANGUAGE = "language_tag";
     private static final String KEY_PRIVACY_ACCEPTED = "privacy_accepted";
     private static final String KEY_DISCLAIMER_ACCEPTED = "disclaimer_accepted";
@@ -51,12 +54,21 @@ public final class SettingManager {
         if (!prefs.contains(KEY_SEND_DELAY)) editor.putInt(KEY_SEND_DELAY, Settings.SEND_DELAY_DEFAULT);
         if (!prefs.contains(KEY_RANDOMIZE_DELAY)) editor.putBoolean(KEY_RANDOMIZE_DELAY, Settings.SEND_DELAY_RANDOMIZATION_DEFAULT);
         if (!prefs.contains(KEY_SMS_RATE)) editor.putFloat(KEY_SMS_RATE, Settings.SMS_RATE_DEFAULT);
+        if (!prefs.contains(KEY_SMS_CURRENCY)) editor.putString(KEY_SMS_CURRENCY, Settings.SMS_CURRENCY_DEFAULT);
         if (!prefs.contains(KEY_LANGUAGE)) editor.putString(KEY_LANGUAGE, Settings.LANGUAGE_DEFAULT);
         if (!prefs.contains(KEY_PRIVACY_ACCEPTED)) editor.putBoolean(KEY_PRIVACY_ACCEPTED, Settings.PRIVACY_ACCEPTED_DEFAULT);
         if (!prefs.contains(KEY_DISCLAIMER_ACCEPTED)) editor.putBoolean(KEY_DISCLAIMER_ACCEPTED, Settings.DISCLAIMER_ACCEPTED_DEFAULT);
         if (!prefs.contains(KEY_THEME_MODE)) editor.putInt(KEY_THEME_MODE, DARK_MODE_SYSTEM);
         if (!prefs.contains(KEY_DEFAULT_SIM_SUB_ID)) editor.putInt(KEY_DEFAULT_SIM_SUB_ID, Settings.DEFAULT_SIM_SUB_ID_UNSET);
-        if (!prefs.contains(KEY_BATCH_LIMIT)) editor.putInt(KEY_BATCH_LIMIT, Settings.BATCH_LIMIT_DEFAULT);
+        if (!prefs.contains(KEY_BATCH_LIMIT)) {
+            editor.putInt(KEY_BATCH_LIMIT, Settings.BATCH_LIMIT_DEFAULT);
+        } else {
+            int existing = prefs.getInt(KEY_BATCH_LIMIT, Settings.BATCH_LIMIT_DEFAULT);
+            int normalized = normalizeBatchLimit(existing);
+            if (normalized != existing) {
+                editor.putInt(KEY_BATCH_LIMIT, normalized);
+            }
+        }
         editor.apply();
     }
 
@@ -89,7 +101,44 @@ public final class SettingManager {
     }
 
     public static void setSmsRate(float rate) {
-        requirePrefs().edit().putFloat(KEY_SMS_RATE, rate).apply();
+        float clamped = (Float.isNaN(rate) || rate < Settings.SMS_RATE_MIN)
+                ? Settings.SMS_RATE_MIN
+                : Math.min(Settings.SMS_RATE_MAX, rate);
+        requirePrefs().edit().putFloat(KEY_SMS_RATE, clamped).apply();
+    }
+
+    public static String normalizeCurrencySymbol(String symbol) {
+        if (symbol == null) {
+            return Settings.SMS_CURRENCY_DEFAULT;
+        }
+        String trimmed = symbol.trim();
+        if (trimmed.isEmpty()) {
+            return Settings.SMS_CURRENCY_DEFAULT;
+        }
+        if (trimmed.length() > Settings.SMS_CURRENCY_MAX_LENGTH) {
+            return trimmed.substring(0, Settings.SMS_CURRENCY_MAX_LENGTH).trim();
+        }
+        return trimmed;
+    }
+
+    public static String getSmsCurrency() {
+        return normalizeCurrencySymbol(
+                requirePrefs().getString(KEY_SMS_CURRENCY, Settings.SMS_CURRENCY_DEFAULT));
+    }
+
+    public static void setSmsCurrency(String symbol) {
+        requirePrefs().edit().putString(KEY_SMS_CURRENCY, normalizeCurrencySymbol(symbol)).apply();
+    }
+
+    public static String formatCurrencyAmount(String symbol, double amount) {
+        return formatCurrencyAmount(symbol, amount, Locale.getDefault());
+    }
+
+    public static String formatCurrencyAmount(String symbol, double amount, Locale locale) {
+        String sym = normalizeCurrencySymbol(symbol);
+        char last = sym.charAt(sym.length() - 1);
+        String sep = Character.isLetter(last) ? " " : "";
+        return String.format(locale != null ? locale : Locale.getDefault(), "%s%s%.2f", sym, sep, amount);
     }
 
     public static boolean isPrivacyAccepted() {
@@ -133,12 +182,18 @@ public final class SettingManager {
         requirePrefs().edit().putInt(KEY_DEFAULT_SIM_SUB_ID, subscriptionId).apply();
     }
 
+    public static int normalizeBatchLimit(int limit) {
+        if (limit < Settings.BATCH_LIMIT_MIN || limit > Settings.BATCH_LIMIT_MAX) {
+            return Settings.BATCH_LIMIT_MAX;
+        }
+        return limit;
+    }
+
     public static int getBatchLimit() {
-        return requirePrefs().getInt(KEY_BATCH_LIMIT, Settings.BATCH_LIMIT_DEFAULT);
+        return normalizeBatchLimit(requirePrefs().getInt(KEY_BATCH_LIMIT, Settings.BATCH_LIMIT_DEFAULT));
     }
 
     public static void setBatchLimit(int limit) {
-        int clamped = Math.max(0, Math.min(Settings.BATCH_LIMIT_MAX, limit));
-        requirePrefs().edit().putInt(KEY_BATCH_LIMIT, clamped).apply();
+        requirePrefs().edit().putInt(KEY_BATCH_LIMIT, normalizeBatchLimit(limit)).apply();
     }
 }

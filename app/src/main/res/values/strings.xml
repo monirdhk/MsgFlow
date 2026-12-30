@@ -239,7 +239,7 @@
     <string name="randomize_delay">Randomize Delay</string>
     <string name="randomize_delay_summary">Wait a randomized interval between sends</string>
     <string name="sms_cost">SMS Rate Estimate</string>
-    <string name="sms_cost_summary">Optional cost per SMS segment for previews</string>
+    <string name="sms_cost_summary">Set currency and optional cost per SMS segment for previews</string>
     <string name="default_sim">Default SIM Card</string>
     <string name="default_sim_summary">Used as pre-selection when creating a campaign</string>
     <string name="ask_every_campaign">Ask on every campaign</string>
@@ -339,8 +339,8 @@
     <string name="no_available_sim">No SIM available</string>
     <string name="data_ready_format">Ready to send</string>
     <string name="no_template_content">No template content</string>
-    <string name="set_sms_rate_title">Set SMS Rate</string>
-    <string name="error_invalid_rate_range">Please enter a number between 0 and 10</string>
+    <string name="set_sms_rate_title">SMS Rate &amp; Currency</string>
+    <string name="error_invalid_rate_range">Please enter a number between 0 and 1000</string>
     <string name="error_invalid_number">Please enter a valid number</string>
     <string name="confirm_clear_cache_msg">Clear temporary cache files? Your contacts, lists, campaigns, and SMS history in the database will NOT be deleted.</string>
     <string name="clear">Clear</string>
@@ -354,9 +354,7 @@
     <string name="edit_unsaved_title">Unsaved Changes</string>
     <string name="edit_unsaved_msg">Leave without saving?</string>
     <string name="error_import_data_first">Please import data first</string>
-    <string name="currency_sms_rate">৳ %1$.2f</string>
     <string name="save_success">Saved</string>
-    <string name="currency_unit">৳</string>
     <string name="hint_sms_rate">SMS rate per segment</string>
     <string name="slot_description">SIM %1$d · %2$s</string>
     <string name="tip_sms_preview">Tip: tap a row to preview the message</string>
@@ -426,7 +424,7 @@
     <string name="preview_stat_total_sms">Total SMS</string>
     <string name="preview_stat_sim">SIM</string>
     <string name="preview_skipped_summary">%1$d skipped (%2$d duplicate, %3$d invalid)</string>
-    <string name="preview_cost_interval_format">Est. cost: ৳%1$.2f · Delay: %2$.1fs</string>
+    <string name="preview_cost_interval_format">Est. cost: %1$s · Delay: %2$.1fs</string>
     <string name="preview_interval_only_format">Delay: %1$.1fs (%2$s)</string>
     <string name="delay_randomized">randomized</string>
     <string name="delay_fixed">fixed</string>
@@ -452,11 +450,17 @@
 
     <!-- Auto-Pause Batch Limit -->
     <string name="batch_limit_title">Auto-Pause Batch Limit</string>
-    <string name="batch_limit_summary_off">Unlimited (sends until complete)</string>
-    <string name="batch_limit_summary_on">Pause automatically after every %1$d SMS</string>
-    <string name="batch_limit_option_off">Off (Unlimited)</string>
+    <string name="batch_limit_summary_on">Pause automatically after every %1$d SMS (max 500 at once)</string>
     <string name="batch_limit_option_format">%1$d SMS per session</string>
-    <string name="batch_limit_custom">Custom number…</string>
+    <string name="batch_limit_option_max_format">%1$d SMS per session (Max)</string>
+    <string name="batch_limit_custom">Custom number (1–500)…</string>
     <string name="batch_limit_custom_hint">Number of SMS before auto-pause</string>
-    <string name="batch_limit_invalid">Please enter a number between 1 and 5000</string>
+    <string name="batch_limit_invalid">Please enter a number between 1 and 500</string>
+    <string name="preview_batch_note_format">Auto-pause every %1$d SMS (max 500 at once)</string>
+
+    <!-- SMS Currency -->
+    <string name="sms_currency_label">Currency</string>
+    <string name="sms_currency_custom_option">Custom currency…</string>
+    <string name="sms_currency_custom_hint">Symbol or code (e.g. QAR, KWD, ₺)</string>
+    <string name="error_invalid_currency">Please enter a currency symbol or code</string>
 </resources>

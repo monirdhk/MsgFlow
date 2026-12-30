@@ -19,12 +19,15 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.text.Editable;
 import android.text.TextUtils;
+import android.text.TextWatcher;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
+import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.TextView;
 
@@ -39,6 +42,7 @@ import androidx.fragment.app.Fragment;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.slider.Slider;
+import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 import com.google.android.material.textfield.TextInputLayout;
 import com.google.android.material.transition.MaterialSharedAxis;
 
@@ -221,12 +225,79 @@ public class SettingFrag extends Fragment {
     }
 
     private void showSmsRateDialog() {
-        View view = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_edit_text, null);
-        TextInputLayout inputLayout = view.findViewById(R.id.edit_text_container);
-        inputLayout.setHint(R.string.hint_sms_rate);
-        inputLayout.setPrefixText(getString(R.string.currency_unit));
+        View view = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_sms_rate, null);
+        MaterialAutoCompleteTextView currencyDropdown = view.findViewById(R.id.dropdown_sms_currency);
+        TextInputLayout customCurrencyLayout = view.findViewById(R.id.til_custom_currency);
+        EditText customCurrencyField = view.findViewById(R.id.et_custom_currency);
+        TextInputLayout rateInputLayout = view.findViewById(R.id.til_sms_rate);
+        EditText field = view.findViewById(R.id.et_sms_rate);
 
-        EditText field = view.findViewById(R.id.edit_text);
+        final String[] presetSymbols = {
+                "৳", "$", "€", "£", "₹", "Rs", "SAR", "AED", "RM", "S$", "C$", "A$", "¥"
+        };
+        final String[] labels = {
+                "BDT (৳)", "USD ($)", "EUR (€)", "GBP (£)", "INR (₹)", "PKR (Rs)",
+                "SAR", "AED", "MYR (RM)", "SGD (S$)", "CAD (C$)", "AUD (A$)", "JPY / CNY (¥)",
+                getString(R.string.sms_currency_custom_option)
+        };
+        final int customIndex = presetSymbols.length;
+        final int[] selectedIndex = {customIndex};
+
+        String currentCurrency = SettingManager.getSmsCurrency();
+        for (int i = 0; i < presetSymbols.length; i++) {
+            if (presetSymbols[i].equals(currentCurrency)) {
+                selectedIndex[0] = i;
+                break;
+            }
+        }
+
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                requireContext(), android.R.layout.simple_list_item_1, labels);
+        currencyDropdown.setAdapter(adapter);
+        currencyDropdown.setText(labels[selectedIndex[0]], false);
+
+        if (selectedIndex[0] == customIndex) {
+            customCurrencyLayout.setVisibility(View.VISIBLE);
+            customCurrencyField.setText(currentCurrency);
+            customCurrencyField.setSelection(customCurrencyField.getText().length());
+            rateInputLayout.setPrefixText(currentCurrency + " ");
+        } else {
+            customCurrencyLayout.setVisibility(View.GONE);
+            rateInputLayout.setPrefixText(presetSymbols[selectedIndex[0]] + " ");
+        }
+
+        currencyDropdown.setOnItemClickListener((parent, itemView, position, id) -> {
+            selectedIndex[0] = position;
+            if (position == customIndex) {
+                customCurrencyLayout.setVisibility(View.VISIBLE);
+                String customText = customCurrencyField.getText() != null
+                        ? customCurrencyField.getText().toString().trim() : "";
+                rateInputLayout.setPrefixText(customText.isEmpty() ? "" : customText + " ");
+                customCurrencyField.requestFocus();
+            } else {
+                customCurrencyLayout.setVisibility(View.GONE);
+                rateInputLayout.setPrefixText(presetSymbols[position] + " ");
+            }
+        });
+
+        customCurrencyField.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                if (selectedIndex[0] == customIndex) {
+                    String prefix = s != null ? s.toString().trim() : "";
+                    rateInputLayout.setPrefixText(prefix.isEmpty() ? "" : prefix + " ");
+                }
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
+        });
+
         field.setInputType(EditorInfo.TYPE_CLASS_NUMBER | EditorInfo.TYPE_NUMBER_FLAG_DECIMAL);
         field.setText(String.format(Locale.US, "%.2f", SettingManager.getSmsRate()));
         field.setSelection(field.getText().length());
@@ -235,7 +306,19 @@ public class SettingFrag extends Fragment {
                 .setTitle(R.string.set_sms_rate_title)
                 .setView(view)
                 .setPositiveButton(R.string.ok, (d, w) -> {
-                    String raw = field.getText().toString().trim();
+                    if (selectedIndex[0] == customIndex) {
+                        String customSymbol = customCurrencyField.getText() != null
+                                ? customCurrencyField.getText().toString().trim() : "";
+                        if (customSymbol.isEmpty()) {
+                            ToastUtil.show(requireContext(), R.string.error_invalid_currency);
+                        } else {
+                            SettingManager.setSmsCurrency(customSymbol);
+                        }
+                    } else {
+                        SettingManager.setSmsCurrency(presetSymbols[selectedIndex[0]]);
+                    }
+
+                    String raw = field.getText() != null ? field.getText().toString().trim() : "";
                     if (TextUtils.isEmpty(raw)) {
                         SettingManager.setSmsRate(0f);
                     } else {
@@ -257,11 +340,13 @@ public class SettingFrag extends Fragment {
     }
 
     private void showBatchLimitDialog() {
-        int[] presets = {0, 50, 100, 200, 500};
+        int[] presets = {50, 100, 200, 500};
         String[] labels = new String[presets.length + 1];
-        labels[0] = getString(R.string.batch_limit_option_off);
-        for (int i = 1; i < presets.length; i++) {
-            labels[i] = getString(R.string.batch_limit_option_format, presets[i]);
+        for (int i = 0; i < presets.length; i++) {
+            int resId = (presets[i] == Settings.BATCH_LIMIT_MAX)
+                    ? R.string.batch_limit_option_max_format
+                    : R.string.batch_limit_option_format;
+            labels[i] = getString(resId, presets[i]);
         }
         labels[presets.length] = getString(R.string.batch_limit_custom);
 
@@ -305,11 +390,11 @@ public class SettingFrag extends Fragment {
                 .setPositiveButton(R.string.ok, (d, w) -> {
                     String raw = field.getText() != null ? field.getText().toString().trim() : "";
                     if (raw.isEmpty()) {
-                        SettingManager.setBatchLimit(0);
+                        SettingManager.setBatchLimit(Settings.BATCH_LIMIT_DEFAULT);
                     } else {
                         try {
                             int val = Integer.parseInt(raw);
-                            if (val >= 1 && val <= Settings.BATCH_LIMIT_MAX) {
+                            if (val >= Settings.BATCH_LIMIT_MIN && val <= Settings.BATCH_LIMIT_MAX) {
                                 SettingManager.setBatchLimit(val);
                             } else {
                                 ToastUtil.show(requireContext(), R.string.batch_limit_invalid);
@@ -511,12 +596,9 @@ public class SettingFrag extends Fragment {
         delayValueText.setText(String.format(Locale.getDefault(), "%.1fs", delay / 1000f));
         randomizeSwitch.setChecked(SettingManager.isRandomizeDelay());
         int batchLimit = SettingManager.getBatchLimit();
-        if (batchLimit <= 0) {
-            batchLimitSummary.setText(R.string.batch_limit_summary_off);
-        } else {
-            batchLimitSummary.setText(getString(R.string.batch_limit_summary_on, batchLimit));
-        }
-        smsRateText.setText(getString(R.string.currency_sms_rate, SettingManager.getSmsRate()));
+        batchLimitSummary.setText(getString(R.string.batch_limit_summary_on, batchLimit));
+        smsRateText.setText(SettingManager.formatCurrencyAmount(
+                SettingManager.getSmsCurrency(), SettingManager.getSmsRate()));
 
         int defaultSubId = SettingManager.getDefaultSimSubId();
         if (defaultSubId == Settings.DEFAULT_SIM_SUB_ID_UNSET) {

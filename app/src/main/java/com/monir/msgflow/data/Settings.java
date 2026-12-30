@@ -26,15 +26,18 @@ public final class Settings {
 
     public static final float SMS_RATE_DEFAULT = 0.0f;
     public static final float SMS_RATE_MIN = 0.0f;
-    public static final float SMS_RATE_MAX = 10.0f;
+    public static final float SMS_RATE_MAX = 1000.0f;
+    public static final String SMS_CURRENCY_DEFAULT = "৳";
+    public static final int SMS_CURRENCY_MAX_LENGTH = 6;
 
     public static final boolean PRIVACY_ACCEPTED_DEFAULT = false;
     public static final boolean DISCLAIMER_ACCEPTED_DEFAULT = false;
 
     public static final String LANGUAGE_DEFAULT = "auto";
     public static final int DEFAULT_SIM_SUB_ID_UNSET = -1;
-    public static final int BATCH_LIMIT_DEFAULT = 0; // 0 = unlimited
-    public static final int BATCH_LIMIT_MAX = 5000;
+    public static final int BATCH_LIMIT_MIN = 1;
+    public static final int BATCH_LIMIT_DEFAULT = 500;
+    public static final int BATCH_LIMIT_MAX = 500;
     public static final long SMS_SEND_TIMEOUT_MS = 60_000L;
 
     public static final int EXCEL_ROW_COUNT_MAX = 5000;

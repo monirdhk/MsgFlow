@@ -70,10 +70,10 @@
         "Store phone numbers safely as strings to preserve leading zeros (013–019). Add single contacts via Android's ACTION_PICK picker with zero READ_CONTACTS permission, organize unlimited lists, merge without duplicates, and export CSV/XLSX.",
       feat_3_title: "5-Source Campaigns & Templates",
       feat_3_desc:
-        "Launch from All Contacts, Contact Lists, Selected Contacts, Paste Numbers (comma, newline, or Bangla digits), or Spreadsheet Import. Reuse saved templates, estimate GSM-7 / UCS-2 segments and SMS cost, and schedule offline reminders.",
+        "Launch from All Contacts, Contact Lists, Selected Contacts, Paste Numbers (comma, newline, or Bangla digits), or Spreadsheet Import. Reuse saved templates, estimate GSM-7 / UCS-2 segments and SMS cost with customizable currency (৳, $, €, SAR, or custom symbol), and schedule offline reminders.",
       feat_4_title: "Single-SIM Sequential Sending",
       feat_4_desc:
-        "Sends strictly one SMS at a time with configurable delay, randomization, and auto-pause batch limits. Locks to one SIM, tracks SMS_SENT separately from SMS_DELIVERED, and never silently switches SIMs.",
+        "Sends strictly one SMS at a time with configurable delay, randomization, and auto-pause batch limits (max 500 SMS per session; resume anytime for larger lists). Locks to one SIM, tracks SMS_SENT separately from SMS_DELIVERED, and never silently switches SIMs.",
       feat_5_title: "Safe Recovery & Selective Retry",
       feat_5_desc:
         "Runs inside a dataSync foreground service with Pause/Resume notification actions. After a reboot or interruption, SENDING entries become UNKNOWN and campaigns pause safely — never auto-resending duplicates. Retry FAILED rows only.",
@@ -233,10 +233,10 @@
         "ফোন নম্বর টেক্সট হিসেবে সেভ হওয়ায় বাংলাদেশের 013–019 নম্বরের শুরুর শূন্য অক্ষুণ্ণ থাকে। READ_CONTACTS পারমিশন ছাড়াই ACTION_PICK দিয়ে ফোন কনট্যাক্ট যোগ করুন, আনলিমিটেড লিস্ট তৈরি ও ডুপ্লিকেট ছাড়া মার্জ করুন।",
       feat_3_title: "৫টি সোর্স, টেমপ্লেট ও রিমাইন্ডার",
       feat_3_desc:
-        "সব কনট্যাক্ট, কাস্টম লিস্ট, বাছাই করা কনট্যাক্ট, পেস্ট নম্বর (বাংলা অঙ্কসহ) বা স্প্রেডশিট ইম্পোর্ট থেকে ক্যাম্পেইন বানান। টেমপ্লেট সেভ, GSM-7 / UCS-2 সেগমেন্ট ও খরচের হিসাব এবং অফলাইন রিমাইন্ডার সুবিধা।",
+        "সব কনট্যাক্ট, কাস্টম লিস্ট, বাছাই করা কনট্যাক্ট, পেস্ট নম্বর (বাংলা অঙ্কসহ) বা স্প্রেডশিট ইম্পোর্ট থেকে ক্যাম্পেইন বানান। টেমপ্লেট সেভ, GSM-7 / UCS-2 সেগমেন্ট, কাস্টম কারেন্সিসহ (৳, $, €, SAR বা নিজের প্রতীক) খরচের হিসাব এবং অফলাইন রিমাইন্ডার সুবিধা।",
       feat_4_title: "সিঙ্গেল-সিম ১-বাই-১ সেন্ডিং",
       feat_4_desc:
-        "নির্ধারিত বিরতি, র‍্যান্ডমাইজেশন ও অটো-পজ ব্যাচ লিমিটসহ এক সময়ে একটি করে SMS পাঠায়। একটি সিমেই লক থাকে, SMS_SENT ও SMS_DELIVERED আলাদাভাবে ট্র্যাক করে এবং কখনোই নিজে থেকে সিম বদলায় না।",
+        "নির্ধারিত বিরতি, র‍্যান্ডমাইজেশন ও অটো-পজ ব্যাচ লিমিটসহ (এক সাথে সর্বোচ্চ ৫০০টি SMS; বড় লিস্টের জন্য যেকোনো সময় Resume করা যায়) এক সময়ে একটি করে SMS পাঠায়। একটি সিমেই লক থাকে, SMS_SENT ও SMS_DELIVERED আলাদাভাবে ট্র্যাক করে এবং কখনোই নিজে থেকে সিম বদলায় না।",
       feat_5_title: "নিরাপদ রিকভারি ও FAILED রিট্রাই",
       feat_5_desc:
         "Pause/Resume নোটিফিকেশন কন্ট্রোলসহ dataSync ফোরগ্রাউন্ড সার্ভিসে চলে। ফোন রিস্টার্ট বা ক্র্যাশ হলে SENDING সারি UNKNOWN হিসেবে চিহ্নিত হয় এবং ক্যাম্পেইন পজ থাকে — ডুপ্লিকেট মেসেজ অটো-রিসেন্ড হয় না।",

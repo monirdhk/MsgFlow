@@ -58,6 +58,9 @@ public class CampaignFlowTest {
         app = ApplicationProvider.getApplicationContext();
         SettingManager.init(app);
         SettingManager.setDefaultSimSubId(Settings.DEFAULT_SIM_SUB_ID_UNSET);
+        SettingManager.setSmsCurrency(Settings.SMS_CURRENCY_DEFAULT);
+        SettingManager.setSmsRate(0f);
+        SettingManager.setBatchLimit(Settings.BATCH_LIMIT_DEFAULT);
         CampaignDraftHolder.clear();
     }
 
@@ -358,5 +361,40 @@ public class CampaignFlowTest {
         AlertDialog templatesDialog = (AlertDialog) ShadowAlertDialog.getLatestDialog();
         assertNotNull("Expected fallback starter templates dialog despite corrupt prefs", templatesDialog);
         assertEquals(3, templatesDialog.getListView().getCount());
+    }
+
+    @Test
+    public void preview_displaysSelectedCurrencyAndRate() {
+        SettingManager.setSmsCurrency("$");
+        SettingManager.setSmsRate(0.05f);
+
+        CampaignDraftHolder.Draft draft = new CampaignDraftHolder.Draft();
+        draft.campaignName = "Currency Preview Test";
+        draft.messageMode = CampaignEntity.MODE_SAME;
+        draft.sourceType = CampaignEntity.SOURCE_PASTE_NUMBERS;
+        draft.sourceLabel = "Pasted";
+        draft.templateText = "Hello";
+        draft.delayMs = 3000;
+        CampaignDraftHolder.DraftRecipient r = new CampaignDraftHolder.DraftRecipient();
+        r.phoneNumber = "01712345678";
+        r.normalizedPhone = "01712345678";
+        r.message = "Hello";
+        r.segments = 1;
+        r.valid = true;
+        draft.recipients.add(r);
+        CampaignDraftHolder.setDraft(draft);
+
+        ActivityController<CampaignPreviewActivity> previewCtrl =
+                Robolectric.buildActivity(CampaignPreviewActivity.class).setup();
+        android.widget.TextView metaExtra = previewCtrl.get().findViewById(R.id.tv_meta_extra);
+        String usdText = metaExtra.getText().toString();
+        assertTrue("Expected USD cost in preview, got: " + usdText, usdText.contains("$0.05"));
+        assertFalse("Did not expect BDT symbol when USD selected, got: " + usdText, usdText.contains("৳"));
+
+        SettingManager.setSmsCurrency("SAR");
+        SettingManager.setSmsRate(0.20f);
+        previewCtrl.pause().resume();
+        String sarText = metaExtra.getText().toString();
+        assertTrue("Expected SAR cost in preview after resume, got: " + sarText, sarText.contains("SAR 0.20"));
     }
 }

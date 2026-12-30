@@ -316,4 +316,40 @@ public class SmsQueueEngineTest {
         assertEquals(2, db.smsQueueDao().getCampaignCountsSync(cid).sent);
         assertEquals(3, db.smsQueueDao().getCampaignCountsSync(cid).pending);
     }
+
+    @Test
+    public void batchLimit_hardCapsAt500PerSessionAndAllowsResume() {
+        long cid = createCampaignWithMessages("Hard Cap 500 Test", 505, 1, false);
+        AtomicReference<SmsQueueEngine> engineRef = new AtomicReference<>();
+
+        SmsDispatcher.SmsTransport transport = (smsId, campaignId, phone, body, subId, token) -> {
+            callbackExec.execute(() -> engineRef.get().onSentResult(smsId, true, 0, null));
+            return true;
+        };
+
+        // Even if caller passes 0 (legacy unlimited) or >500, engine enforces hard cap of 500 per session
+        SmsQueueEngine engine = new SmsQueueEngine(db, transport, subId -> true, 5000);
+        engine.setBatchLimit(0);
+        engineRef.set(engine);
+        engine.runCampaignBlocking(cid, null);
+
+        CampaignEntity afterFirst = db.campaignDao().getById(cid);
+        assertEquals(CampaignEntity.STATUS_PAUSED, afterFirst.campaignStatus);
+        assertTrue(afterFirst.pauseReason != null
+                && afterFirst.pauseReason.startsWith(SmsQueueEngine.PAUSE_REASON_BATCH_LIMIT_PREFIX)
+                && afterFirst.pauseReason.contains("500"));
+        assertEquals(500, db.smsQueueDao().getCampaignCountsSync(cid).sent);
+        assertEquals(5, db.smsQueueDao().getCampaignCountsSync(cid).pending);
+
+        // Resume with >500 passed — remaining 5 complete cleanly
+        SmsQueueEngine resumeEngine = new SmsQueueEngine(db, transport, subId -> true, 5000);
+        resumeEngine.setBatchLimit(999);
+        engineRef.set(resumeEngine);
+        resumeEngine.runCampaignBlocking(cid, null);
+
+        CampaignEntity afterResume = db.campaignDao().getById(cid);
+        assertEquals(CampaignEntity.STATUS_COMPLETED, afterResume.campaignStatus);
+        assertEquals(505, db.smsQueueDao().getCampaignCountsSync(cid).sent);
+        assertEquals(0, db.smsQueueDao().getCampaignCountsSync(cid).pending);
+    }
 }

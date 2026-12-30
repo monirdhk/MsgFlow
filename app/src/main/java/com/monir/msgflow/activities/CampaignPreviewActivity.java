@@ -170,6 +170,14 @@ public class CampaignPreviewActivity extends AppCompatActivity {
         }
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (draft != null) {
+            renderStats();
+        }
+    }
+
     private void renderStats() {
         int valid = 0, dup = 0, invalid = 0, totalSegments = 0;
         for (CampaignDraftHolder.DraftRecipient r : draft.recipients) {
@@ -197,14 +205,22 @@ public class CampaignPreviewActivity extends AppCompatActivity {
             tvSkippedSummary.setVisibility(View.GONE);
         }
 
+        String metaText;
         if (rate > 0) {
-            tvMetaExtra.setText(getString(R.string.preview_cost_interval_format,
-                    totalSegments * rate, draft.delayMs / 1000f));
+            String formattedCost = SettingManager.formatCurrencyAmount(
+                    SettingManager.getSmsCurrency(), totalSegments * rate);
+            metaText = getString(R.string.preview_cost_interval_format,
+                    formattedCost, draft.delayMs / 1000f);
         } else {
             String modeText = getString(draft.randomizeDelay ? R.string.delay_randomized : R.string.delay_fixed);
-            tvMetaExtra.setText(getString(R.string.preview_interval_only_format,
-                    draft.delayMs / 1000f, modeText));
+            metaText = getString(R.string.preview_interval_only_format,
+                    draft.delayMs / 1000f, modeText);
         }
+        int batchLimit = SettingManager.getBatchLimit();
+        if (valid > batchLimit) {
+            metaText = metaText + "\n" + getString(R.string.preview_batch_note_format, batchLimit);
+        }
+        tvMetaExtra.setText(metaText);
 
         if (CampaignEntity.MODE_SAME.equals(draft.messageMode)) {
             tvTemplate.setVisibility(View.VISIBLE);
@@ -335,9 +351,14 @@ public class CampaignPreviewActivity extends AppCompatActivity {
     private void showExplicitConfirmDialog() {
         if (isFinishing() || isDestroyed() || draft == null) return;
         int validCount = countValid();
+        int batchLimit = SettingManager.getBatchLimit();
+        String batchLine = validCount > batchLimit
+                ? ("Batch limit: " + batchLimit + " SMS at once (auto-pause; tap Resume to continue)\n")
+                : ("Batch limit: " + batchLimit + " SMS at once\n");
         String msg = "Start sequential SMS campaign \"" + draft.campaignName + "\"?\n\n"
                 + "Valid recipients: " + validCount + "\n"
-                + "Locked SIM: " + draft.selectedSimLabel + "\n\n"
+                + "Locked SIM: " + draft.selectedSimLabel + "\n"
+                + batchLine + "\n"
                 + "Messages are sent one at a time waiting for SMS_SENT confirmation. "
                 + "Ensure you have appropriate permission for all recipients.";
 

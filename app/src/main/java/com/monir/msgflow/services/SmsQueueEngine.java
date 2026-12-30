@@ -11,6 +11,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import com.monir.msgflow.data.CampaignRepository;
+import com.monir.msgflow.data.Settings;
 import com.monir.msgflow.db.AppDatabase;
 import com.monir.msgflow.db.dao.CampaignDao;
 import com.monir.msgflow.db.dao.SmsHistoryDao;
@@ -65,7 +66,7 @@ public class SmsQueueEngine {
     private final AtomicBoolean pauseRequested = new AtomicBoolean(false);
     private final AtomicBoolean cancelRequested = new AtomicBoolean(false);
     private volatile String pauseReason = PAUSE_REASON_USER;
-    private volatile int batchLimit = 0;
+    private volatile int batchLimit = Settings.BATCH_LIMIT_MAX;
     private volatile InFlight inFlight = null;
     private volatile Thread workerThread = null;
 
@@ -89,7 +90,11 @@ public class SmsQueueEngine {
     }
 
     public void setBatchLimit(int limit) {
-        this.batchLimit = Math.max(0, limit);
+        if (limit < Settings.BATCH_LIMIT_MIN || limit > Settings.BATCH_LIMIT_MAX) {
+            this.batchLimit = Settings.BATCH_LIMIT_MAX;
+        } else {
+            this.batchLimit = limit;
+        }
     }
 
     public void requestPause(String reason) {

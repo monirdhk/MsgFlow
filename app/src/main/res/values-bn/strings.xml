@@ -238,7 +238,7 @@
     <string name="randomize_delay">বিরতি এলোমেলো করুন</string>
     <string name="randomize_delay_summary">প্রতিটি মেসেজের মাঝে কিছুটা ভিন্ন বিরতি নেবে</string>
     <string name="sms_cost">আনুমানিক SMS খরচ</string>
-    <string name="sms_cost_summary">প্রিভিউতে মোট খরচ দেখার জন্য প্রতি SMS-এর হার</string>
+    <string name="sms_cost_summary">কারেন্সি এবং প্রিভিউতে মোট খরচের জন্য প্রতি SMS-এর হার</string>
     <string name="default_sim">ডিফল্ট সিম কার্ড</string>
     <string name="default_sim_summary">নতুন ক্যাম্পেইনে আগে থেকেই এই সিম নির্বাচিত থাকবে</string>
     <string name="ask_every_campaign">প্রতিবার জিজ্ঞেস করুন</string>
@@ -338,8 +338,8 @@
     <string name="no_available_sim">কোনো সিম পাওয়া যায়নি</string>
     <string name="data_ready_format">পাঠানোর জন্য প্রস্তুত</string>
     <string name="no_template_content">মেসেজ ফাঁকা</string>
-    <string name="set_sms_rate_title">SMS রেট সেট করুন</string>
-    <string name="error_invalid_rate_range">০ থেকে ১০-এর মধ্যে সংখ্যা দিন</string>
+    <string name="set_sms_rate_title">SMS রেট ও কারেন্সি</string>
+    <string name="error_invalid_rate_range">০ থেকে ১০০০-এর মধ্যে সংখ্যা দিন</string>
     <string name="error_invalid_number">সঠিক সংখ্যা দিন</string>
     <string name="confirm_clear_cache_msg">অস্থায়ী ক্যাশ ফাইল মুছবেন? আপনার কনট্যাক্ট, লিস্ট, ক্যাম্পেইন বা হিস্ট্রি মুছবে না।</string>
     <string name="clear">মুছুন</string>
@@ -353,9 +353,7 @@
     <string name="edit_unsaved_title">অসংরক্ষিত পরিবর্তন</string>
     <string name="edit_unsaved_msg">সেভ না করেই বের হবেন?</string>
     <string name="error_import_data_first">আগে একটি ফাইল ইম্পোর্ট করুন</string>
-    <string name="currency_sms_rate">৳ %1$.2f</string>
     <string name="save_success">সেভ হয়েছে</string>
-    <string name="currency_unit">৳</string>
     <string name="hint_sms_rate">প্রতি SMS-এর খরচ</string>
     <string name="slot_description">সিম %1$d · %2$s</string>
     <string name="tip_sms_preview">টিপ: মেসেজ দেখতে যেকোনো সারিতে ট্যাপ করুন</string>
@@ -425,7 +423,7 @@
     <string name="preview_stat_total_sms">মোট SMS</string>
     <string name="preview_stat_sim">সিম</string>
     <string name="preview_skipped_summary">%1$d টি বাদ পড়েছে (%2$d ডুপ্লিকেট, %3$d ভুল)</string>
-    <string name="preview_cost_interval_format">আনুমানিক খরচ: ৳%1$.2f · বিরতি: %2$.1f সে.</string>
+    <string name="preview_cost_interval_format">আনুমানিক খরচ: %1$s · বিরতি: %2$.1f সে.</string>
     <string name="preview_interval_only_format">বিরতি: %1$.1f সে. (%2$s)</string>
     <string name="delay_randomized">এলোমেলো</string>
     <string name="delay_fixed">নির্দিষ্ট</string>
@@ -451,11 +449,17 @@
 
     <!-- Auto-Pause Batch Limit -->
     <string name="batch_limit_title">অটো-পজ ব্যাচ লিমিট</string>
-    <string name="batch_limit_summary_off">সীমাহীন (শেষ না হওয়া পর্যন্ত পাঠাবে)</string>
-    <string name="batch_limit_summary_on">প্রতি %1$d টি SMS-এর পর নিজে থেকেই পজ হবে</string>
-    <string name="batch_limit_option_off">বন্ধ (সীমাহীন)</string>
+    <string name="batch_limit_summary_on">প্রতি %1$d টি SMS-এর পর অটো-পজ হবে (এক সাথে সর্বোচ্চ ৫০০)</string>
     <string name="batch_limit_option_format">প্রতিবারে %1$d টি SMS</string>
-    <string name="batch_limit_custom">নিজের সংখ্যা দিন…</string>
+    <string name="batch_limit_option_max_format">প্রতিবারে %1$d টি SMS (সর্বোচ্চ)</string>
+    <string name="batch_limit_custom">নিজের সংখ্যা দিন (১–৫০০)…</string>
     <string name="batch_limit_custom_hint">অটো-পজের আগে SMS সংখ্যা</string>
-    <string name="batch_limit_invalid">১ থেকে ৫০০০-এর মধ্যে সংখ্যা দিন</string>
+    <string name="batch_limit_invalid">১ থেকে ৫০০-এর মধ্যে সংখ্যা দিন</string>
+    <string name="preview_batch_note_format">প্রতি %1$d টি SMS-এ অটো-পজ (এক সাথে সর্বোচ্চ ৫০০)</string>
+
+    <!-- SMS Currency -->
+    <string name="sms_currency_label">কারেন্সি</string>
+    <string name="sms_currency_custom_option">নিজের কারেন্সি দিন…</string>
+    <string name="sms_currency_custom_hint">প্রতীক বা কোড (যেমন QAR, KWD, ₺)</string>
+    <string name="error_invalid_currency">দয়া করে একটি কারেন্সি প্রতীক বা কোড দিন</string>
 </resources>
